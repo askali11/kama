@@ -83,3 +83,4 @@ footer{background:var(--n);color:var(--c);padding-block:40px 90px}footer .in{dis
 
 /* coordonnées */
 address{font-style:normal}.ou{font-size:23px;margin:30px 0 10px}.tels{display:flex;flex-direction:column;align-items:flex-start}.tels a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}.devis .tels{flex-direction:row;flex-wrap:wrap;column-gap:24px;margin-top:8px}.devis .tels a{font-size:20px}footer a{text-underline-offset:4px}
+.num{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}.devis .num{font-size:20px}@media(max-width:360px){.devis .num{font-size:17px;gap:8px}.devis .tels a{font-size:17px}}
