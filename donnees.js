@@ -929,5 +929,6 @@ const DONNEES = {
    "prov": true,
    "vedette": false
   }
- ]
+ ],
+ "stats": "kamaino"
 };
