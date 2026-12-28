@@ -12,6 +12,7 @@ const DONNEES = {
    "05 20 80 21 22"
   ],
   "whatsapp": "07 77 25 16 27",
+  "email": "askali11@gmail.com",
   "instagram": "kamaino_ameublement"
  },
  "accueil": [
