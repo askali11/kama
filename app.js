@@ -124,7 +124,12 @@ function choisir(nom,c){if(c)$("#prod").value=CATEGORIES[c];if(!$("#msg").value.
 if(accueil){
   $("#prod").replaceChildren(...[...Object.values(CATEGORIES),"Autre"].map(t=>new Option(t)));
   const q=new URLSearchParams(location.search).get("produit"),p=q&&ART.find(e=>e.nom==q);if(p)choisir(p.nom,p.cat);
+  // envoi par WhatsApp, par e-mail, ou les deux, selon les coordonnées réglées dans admin/
+  const mail=(K.email||"").trim(),B=$("form .btn"),BM=$("#parmail");
+  if(mail){if(wa){B.textContent="Envoyer par WhatsApp";BM.hidden=false}else{B.textContent="Envoyer par e-mail";B.value="mail"}}
   $("form").onsubmit=async e=>{e.preventDefault();const t=`Bonjour, je suis ${$("#nom").value}. Devis pour : ${$("#prod").value}. ${$("#msg").value.trim()}`;
+    if(mail&&e.submitter?.value=="mail"){const u="mailto:"+encodeURIComponent(mail).replace("%40","@")+"?subject="+encodeURIComponent("Demande de devis : "+$("#prod").value)+"&body="+encodeURIComponent(t);
+      $("#info").replaceChildren("Votre messagerie s'ouvre avec le message : il reste à l'envoyer. Si rien ne s'ouvre, écrivez à ",el("a",{href:u,textContent:mail}),".");el("a",{href:u}).click();return}
     if(wa){const a=document.createElement("a");a.href=lienWA(t);a.target="_blank";a.rel="noopener";a.textContent="Ouvrir WhatsApp avec votre message";$("#info").replaceChildren(a);a.click();return}
     if(!INSTAGRAM){$("#info").textContent="Appelez-nous pour finaliser votre demande.";return}
     let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}
