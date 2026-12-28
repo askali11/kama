@@ -62,7 +62,8 @@ $$("nav a").forEach(a=>a.addEventListener("click",()=>{h.classList.remove("ouver
 
 /* bouton de contact */
 const b=$("#contact");b.href=wa?lienWA("Bonjour, je voudrais un renseignement."):INSTAGRAM;b.textContent=wa?"Commander sur WhatsApp":"Écrire sur Instagram";
-if(wa)$$("[data-wa]").forEach(e=>{const a=document.createElement("a");a.href=b.href;a.target="_blank";a.rel="noopener";a.textContent="Écrire sur WhatsApp";e.replaceChildren(a)});
+const logo=n=>{const i=document.createElement("i");i.className="ic fa-brands fa-"+n;i.setAttribute("aria-hidden",true);return i};b.prepend(logo(wa?"whatsapp":"instagram"));
+if(wa)$$("[data-wa]").forEach(e=>{const a=document.createElement("a");a.href=b.href;a.target="_blank";a.rel="noopener";a.append(logo("whatsapp"),"Écrire sur WhatsApp");e.replaceChildren(a)});
 
 /* carrousel d'accueil */
 const s=$(".slides");
