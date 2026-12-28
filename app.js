@@ -62,7 +62,7 @@ $$("nav a").forEach(a=>a.addEventListener("click",()=>{h.classList.remove("ouver
 
 /* bouton de contact */
 const b=$("#contact");b.href=wa?lienWA("Bonjour, je voudrais un renseignement."):INSTAGRAM;b.textContent=wa?"Commander sur WhatsApp":"Écrire sur Instagram";
-if(wa)$$("[data-wa]").forEach(e=>e.textContent="WhatsApp : +"+WHATSAPP);
+if(wa)$$("[data-wa]").forEach(e=>{const a=document.createElement("a");a.href=b.href;a.target="_blank";a.rel="noopener";a.textContent="Écrire sur WhatsApp";e.replaceChildren(a)});
 
 /* carrousel d'accueil */
 const s=$(".slides");
@@ -108,7 +108,7 @@ if(accueil){
   $("#prod").replaceChildren(...[...Object.values(CATEGORIES),"Autre"].map(t=>new Option(t)));
   const q=new URLSearchParams(location.search).get("produit"),p=q&&[...PRODUITS,...REALISATIONS].find(e=>e.nom==q);if(p)choisir(p.nom,p.cat);
   $("form").onsubmit=async e=>{e.preventDefault();const t=`Bonjour, je suis ${$("#nom").value}. Devis pour : ${$("#prod").value}. ${$("#msg").value.trim()}`;
-    if(wa){location.href=lienWA(t);return}
+    if(wa){const a=document.createElement("a");a.href=lienWA(t);a.target="_blank";a.rel="noopener";a.textContent="Ouvrir WhatsApp avec votre message";$("#info").replaceChildren(a);a.click();return}
     let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}
     const o=$("#info");o.textContent=ok?"Votre message est copié. Collez-le dans une conversation sur notre ":"Envoyez-nous cette demande sur notre ";
     const a=document.createElement("a");a.href=INSTAGRAM;a.target="_blank";a.rel="noopener";a.textContent="page Instagram";o.append(a,".")};

@@ -8,8 +8,8 @@
    prov   : true = affiche l'étiquette « Photo provisoire »            */
 
 // Numéro WhatsApp au format international, sans + ni espaces (ex. 2126XXXXXXXX).
-// Tant qu'il est vide, le site renvoie vers Instagram.
-const WHATSAPP = "";
+// S'il est vide, le site renvoie vers Instagram.
+const WHATSAPP = "212777251627";
 const INSTAGRAM = "https://www.instagram.com/kamaino_ameublement";
 
 const CATEGORIES = {
