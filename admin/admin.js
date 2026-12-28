@@ -50,6 +50,11 @@ function fenetre(...e){dlg.replaceChildren(...e);if(!dlg.open)dlg.showModal();dl
 function demander(titre,texte,oui,f){fenetre(el("h2",{textContent:titre}),el("p",{textContent:texte}),el("div",{className:"pied"},btn(oui,()=>{dlg.close();f()},"rouge"),btn("Non, revenir",()=>dlg.close(),"clair")))}
 const champ=(t,n,aide)=>el("label",{},t,n,aide&&el("small",{textContent:aide}));
 const coche=(t,v)=>{const i=el("input",{type:"checkbox",checked:!!v});return{i,l:el("label",{className:"case"},i,t)}};
+// deux façons de valider : publier tout de suite, ou garder pour plus tard
+const valider=()=>[el("button",{className:"btn",value:"pub",textContent:"Valider et publier"}),el("button",{className:"btn clair",value:"garder",textContent:"Valider sans publier"})];
+function fin(e,t){if(dlg.open)dlg.close();dessiner();if(!change())return toast("Rien n'a changé.");e.submitter?.value=="pub"?ouvrirPublication(true):toast(t+" Pensez à publier.")}
+// la touche Entrée ne doit pas publier par accident
+addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.matches?.("#dlg input,#vue input"))e.preventDefault()});
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 
 /* photos : réduites dans le navigateur avant l'envoi */
@@ -89,12 +94,12 @@ function fArticle(a){
   const photo=choixPhoto(a.photo,true,()=>prov.i.checked=false),prixOn=()=>{prix.disabled=unite.disabled=dev.checked};dev.onchange=fix.onchange=prixOn;prixOn();
   const f=el("form",{noValidate:true},photo.boite,champ("Titre",nom),champ("Rubrique",cat),champ("Description",desc,"Matière, dimensions, couleurs... Facultatif."),
     el("fieldset",{},el("legend",{textContent:"Prix"}),el("label",{className:"case"},fix,"Prix en dirhams (affiché « à partir de »)"),prix,el("label",{className:"case"},dev,"Sur devis")),champ("Prix pour",unite,"Facultatif. Laissez vide si le prix est pour l'article entier."),champ("Marque",marque,"Facultatif."),promo.l,prov.l,ved.l,m,
-    el("div",{className:"pied"},el("button",{className:"btn",textContent:neuf?"Ajouter":"Valider"}),btn("Fermer sans valider",()=>dlg.close(),"clair")));
+    el("div",{className:"pied"},...valider(),btn("Fermer sans valider",()=>dlg.close(),"clair")));
   f.onsubmit=e=>{e.preventDefault();const n=nom.value.trim(),p=lirePrix(prix.value);
     const err=!photo.valeur()?"Choisissez une photo.":!n?"Écrivez un titre.":D.articles.some(x=>x.id!=a.id&&x.nom.toLowerCase()==n.toLowerCase())?"Un autre article porte déjà ce titre.":fix.checked&&p==null?"Écrivez un prix en chiffres, par exemple 1385, ou choisissez « Sur devis ».":"";
     if(err){m.textContent=err;m.scrollIntoView({block:"center"});return}
     const r={id:a.id,cat:cat.value,nom:n,marque:marque.value.trim(),desc:desc.value.trim(),prix:dev.checked?null:p,unite:dev.checked?"":unite.value.trim(),photo:photo.valeur(),promo:promo.i.checked,prov:prov.i.checked,vedette:ved.i.checked};
-    const i=D.articles.findIndex(x=>x.id==a.id);i<0?D.articles.unshift(r):D.articles[i]=r;dlg.close();dessiner();toast((neuf?"Article ajouté.":"Article modifié.")+" Pensez à publier.")};
+    const i=D.articles.findIndex(x=>x.id==a.id);i<0?D.articles.unshift(r):D.articles[i]=r;fin(e,neuf?"Article ajouté.":"Article modifié.")};
   fenetre(el("h2",{textContent:neuf?"Ajouter un article":"Modifier l'article"}),f)}
 // accepte 1385, 1 385, 1385,50, 1.385 et 1385 DH
 function lirePrix(t){t=t.replace(/dhs?|mad/i,"").replace(/[\s\u00a0\u202f]/g,"");if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".");return/^\d{1,7}(\.\d{1,2})?$/.test(t)&&+t>0?+t:null}
@@ -105,29 +110,29 @@ function vRubriques(v){v.append(haut("Rubriques","Les rubriques rangent vos arti
   ...D.rubriques.map((r,i)=>{const n=D.articles.filter(a=>a.cat==r.id).length;return el("div",{className:"ligne"},image(r.photo),el("div",{},el("b",{textContent:r.nom}),el("small",{textContent:`${n} article${n>1?"s":""}${r.realisation?", dans « Nos réalisations »":""}`})),el("div",{className:"actions"},btn("Modifier",()=>fRubrique(r),"clair"),...ordre(D.rubriques,i),
     btn("Supprimer",()=>n?fenetre(el("h2",{textContent:"Cette rubrique contient des articles"}),el("p",{textContent:`Déplacez ou supprimez d'abord ses ${n} article(s) dans l'onglet Articles.`}),el("div",{className:"pied"},btn("D'accord",()=>dlg.close()))):demander("Supprimer cette rubrique ?",`« ${r.nom} » sera retirée du site.`,"Oui, supprimer",()=>{D.rubriques=D.rubriques.filter(x=>x!=r);dessiner()}),"rouge")))}))}
 function fRubrique(r){const neuf=!r;r=r||{id:"r"+id(),nom:"",texte:"",photo:"",realisation:false};const nom=el("input",{value:r.nom,maxLength:40}),txt=el("input",{value:r.texte,maxLength:60}),re=coche("Montrer ses articles dans « Nos réalisations » sur l'accueil",r.realisation),ph=choixPhoto(r.photo,false),m=el("p",{className:"msg",role:"alert"});
-  const f=el("form",{noValidate:true},ph.boite,el("small",{textContent:"Avec une photo, la rubrique apparaît dans « Nos collections » sur l'accueil."}),champ("Nom",nom),champ("Petit texte",txt,"Facultatif."),re.l,m,el("div",{className:"pied"},el("button",{className:"btn",textContent:"Valider"}),btn("Fermer sans valider",()=>dlg.close(),"clair")));
+  const f=el("form",{noValidate:true},ph.boite,el("small",{textContent:"Avec une photo, la rubrique apparaît dans « Nos collections » sur l'accueil."}),champ("Nom",nom),champ("Petit texte",txt,"Facultatif."),re.l,m,el("div",{className:"pied"},...valider(),btn("Fermer sans valider",()=>dlg.close(),"clair")));
   f.onsubmit=e=>{e.preventDefault();const n=nom.value.trim();if(!n||D.rubriques.some(x=>x.id!=r.id&&x.nom.toLowerCase()==n.toLowerCase())){m.textContent=n?"Ce nom existe déjà.":"Écrivez un nom.";return}
-    const x={id:r.id,nom:n,texte:txt.value.trim(),photo:ph.valeur(),realisation:re.i.checked},i=D.rubriques.findIndex(y=>y.id==r.id);i<0?D.rubriques.push(x):D.rubriques[i]=x;dlg.close();dessiner()};
+    const x={id:r.id,nom:n,texte:txt.value.trim(),photo:ph.valeur(),realisation:re.i.checked},i=D.rubriques.findIndex(y=>y.id==r.id);i<0?D.rubriques.push(x):D.rubriques[i]=x;fin(e,"Rubrique enregistrée.")};
   fenetre(el("h2",{textContent:neuf?"Ajouter une rubrique":"Modifier la rubrique"}),f)}
 
 function vAccueil(v){v.append(haut("Grandes images d'accueil","Elles défilent en haut du site. Trois ou quatre images suffisent.",D.accueil.length<6&&btn("Ajouter une image",()=>fSlide(-1))),
   ...D.accueil.map((s,i)=>el("div",{className:"ligne"},image(s.photo),el("div",{},el("b",{textContent:s.titre}),el("small",{textContent:s.texte})),el("div",{className:"actions"},btn("Modifier",()=>fSlide(i),"clair"),...ordre(D.accueil,i),D.accueil.length>1&&btn("Supprimer",()=>demander("Supprimer cette image ?",`« ${s.titre} » sera retirée de l'accueil.`,"Oui, supprimer",()=>{D.accueil.splice(i,1);dessiner()}),"rouge")))))}
 function fSlide(i){const s=D.accueil[i]||{photo:"",titre:"",texte:"",bouton:"Demander un devis",lien:"devis"},ph=choixPhoto(s.photo,true),ti=el("input",{value:s.titre,maxLength:60}),te=el("textarea",{value:s.texte,maxLength:160}),bo=el("input",{value:s.bouton,maxLength:30}),li=el("select",{},...[["devis","Demande de devis"],["realisations","Nos réalisations"],["tarifs","Tous les prix"],...D.rubriques.map(r=>[r.id,"Rubrique : "+r.nom])].map(([k,t])=>new Option(t,k,false,k==s.lien))),m=el("p",{className:"msg",role:"alert"});
-  const f=el("form",{noValidate:true},ph.boite,champ("Titre",ti),champ("Texte",te),champ("Texte du bouton",bo),champ("Le bouton ouvre",li),m,el("div",{className:"pied"},el("button",{className:"btn",textContent:"Valider"}),btn("Fermer sans valider",()=>dlg.close(),"clair")));
-  f.onsubmit=e=>{e.preventDefault();if(!ph.valeur()||!ti.value.trim()||!bo.value.trim()){m.textContent="Il faut une photo, un titre et un texte de bouton.";return}const x={photo:ph.valeur(),titre:ti.value.trim(),texte:te.value.trim(),bouton:bo.value.trim(),lien:li.value};i<0?D.accueil.push(x):D.accueil[i]=x;dlg.close();dessiner()};
+  const f=el("form",{noValidate:true},ph.boite,champ("Titre",ti),champ("Texte",te),champ("Texte du bouton",bo),champ("Le bouton ouvre",li),m,el("div",{className:"pied"},...valider(),btn("Fermer sans valider",()=>dlg.close(),"clair")));
+  f.onsubmit=e=>{e.preventDefault();if(!ph.valeur()||!ti.value.trim()||!bo.value.trim()){m.textContent="Il faut une photo, un titre et un texte de bouton.";return}const x={photo:ph.valeur(),titre:ti.value.trim(),texte:te.value.trim(),bouton:bo.value.trim(),lien:li.value};i<0?D.accueil.push(x):D.accueil[i]=x;fin(e,"Image enregistrée.")};
   fenetre(el("h2",{textContent:i<0?"Ajouter une image":"Modifier l'image"}),f)}
 
 const telOk=t=>{const c=t.replace(/[^\d+]/g,"").replace(/^00/,"+");return/^0\d{9}$/.test(c)||/^\+\d{9,15}$/.test(c)};
 function vContact(v){const k=D.contact,ad=el("textarea",{value:k.adresse.join("\n")}),te=el("textarea",{value:k.telephones.join("\n")}),wa=el("input",{value:k.whatsapp,inputMode:"tel"}),ig=el("input",{value:k.instagram}),no=el("textarea",{value:D.note}),m=el("p",{className:"msg",role:"alert"});
-  const f=el("form",{noValidate:true},champ("Adresse",ad,"Une information par ligne. Mettez les repères entre parenthèses."),champ("Téléphones",te,"Un numéro par ligne. Un numéro qui commence par 0 est considéré comme marocain."),champ("Numéro WhatsApp",wa,"Les demandes de devis arrivent sur ce numéro."),champ("Nom du compte Instagram",ig),champ("Texte sur les prix",no,"Affiché en haut de la page des prix."),m,el("button",{className:"btn",textContent:"Valider"}));
+  const f=el("form",{noValidate:true},champ("Adresse",ad,"Une information par ligne. Mettez les repères entre parenthèses."),champ("Téléphones",te,"Un numéro par ligne. Un numéro qui commence par 0 est considéré comme marocain."),champ("Numéro WhatsApp",wa,"Les demandes de devis arrivent sur ce numéro."),champ("Nom du compte Instagram",ig),champ("Texte sur les prix",no,"Affiché en haut de la page des prix."),m,el("div",{className:"pied"},...valider()));
   f.onsubmit=e=>{e.preventDefault();const L=x=>x.value.split("\n").map(s=>s.trim()).filter(Boolean),t=L(te),a=L(ad),w=wa.value.trim(),g=ig.value.trim().replace(/^.*instagram\.com\//,"").replace(/^@/,"").replace(/[/?].*$/,"");
     m.textContent=!a.length?"Écrivez l'adresse.":!t.length||!t.every(telOk)?"Vérifiez les téléphones : 10 chiffres, ou un numéro qui commence par +.":w&&!telOk(w)?"Vérifiez le numéro WhatsApp.":g&&!/^[\w.]+$/.test(g)?"Vérifiez le nom du compte Instagram.":"";if(m.textContent)return;
-    D.contact={adresse:a,telephones:t,whatsapp:w,instagram:g};D.note=no.value.trim();dessiner();toast(change()?"Coordonnées modifiées. Pensez à publier.":"Rien n'a changé.")};
+    D.contact={adresse:a,telephones:t,whatsapp:w,instagram:g};D.note=no.value.trim();fin(e,"Coordonnées modifiées.")};
   v.append(haut("Coordonnées","Elles apparaissent en bas des pages et à côté du devis."),f)}
 
 async function vHistorique(v){const z=el("div",{textContent:"Chargement..."});v.append(haut("Versions précédentes","En cas d'erreur, rouvrez une ancienne version, vérifiez-la, puis publiez."),z);
   try{const l=await api(`/commits?sha=${BRANCHE}&path=${FICHIER}&per_page=20`);z.replaceChildren(...l.map((c,i)=>el("div",{className:"ligne"},el("div"),el("div",{},el("b",{textContent:new Date(c.commit.committer.date).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}),el("small",{textContent:c.commit.message.split("\n")[0]})),el("div",{className:"actions"},i?btn("Rouvrir",()=>{const f=async()=>{try{D=(await fichier(c.sha)).d;onglet="articles";dessiner();toast("Ancienne version ouverte. Vérifiez, puis publiez.")}catch(x){toast(texteErreur(x))}};change()?demander("Remplacer vos changements ?","Vos changements non publiés seront perdus.","Oui, remplacer",f):f()},"clair"):"Version actuelle"))))}catch(x){z.textContent=texteErreur(x)}}
-function vAide(v){v.append(haut("Aide","Ce qu'il faut savoir pour gérer le site."),el("ol",{className:"aide"},...["Dans « Articles », touchez « Modifier » pour changer la photo, le titre, la description ou le prix.","Touchez « Valider ». Le changement est noté, mais pas encore visible sur le site.","Quand tout est prêt, touchez « Publier sur le site » en bas de l'écran.","Attendez jusqu'à 10 minutes, puis actualisez le site pour voir le résultat.","Pour une belle photo : bonne lumière, téléphone bien stable, meuble en entier.","En cas d'erreur après publication, allez dans « Versions précédentes ».","Ne donnez votre clé d'accès à personne. Si vous perdez votre téléphone, prévenez tout de suite le propriétaire du site."].map(t=>el("li",{textContent:t}))))}
+function vAide(v){v.append(haut("Aide","Ce qu'il faut savoir pour gérer le site."),el("ol",{className:"aide"},...["Dans « Articles », touchez « Modifier » pour changer la photo, le titre, la description ou le prix.","Touchez « Valider et publier », puis attendez le message « C'est publié ».","Pour changer plusieurs articles à la fois, touchez « Valider sans publier » à chaque fois, puis « Publier sur le site » en bas de l'écran.","Attendez jusqu'à 10 minutes, puis actualisez le site pour voir le résultat.","Pour une belle photo : bonne lumière, téléphone bien stable, meuble en entier.","En cas d'erreur après publication, allez dans « Versions précédentes ».","Ne donnez votre clé d'accès à personne. Si vous perdez votre téléphone, prévenez tout de suite le propriétaire du site."].map(t=>el("li",{textContent:t}))))}
 
 /* publication */
 function resume(){const r=[],o=new Map(orig.articles.map(a=>[a.id,a])),n=new Set(D.articles.map(a=>a.id));
@@ -136,10 +141,12 @@ function resume(){const r=[],o=new Map(orig.articles.map(a=>[a.id,a])),n=new Set
   for(const[k,t]of[["rubriques","Rubriques modifiées"],["accueil","Images d'accueil modifiées"],["contact","Coordonnées modifiées"],["note","Texte sur les prix modifié"]])if(JSON.stringify(D[k])!=JSON.stringify(orig[k]))r.push(t);
   return r.length?r:["Ordre des articles modifié"]}
 $("#annuler").onclick=()=>demander("Annuler tous vos changements ?","Tout ce qui n'est pas publié sera perdu.","Oui, tout annuler",()=>{D=copie(orig);nouvelles.clear();dessiner()});
-$("#publier").onclick=()=>{const r=resume(),m=el("p",{className:"msg",role:"alert"}),non=btn("Pas encore",()=>dlg.close(),"clair"),oui=btn("Oui, publier",async()=>{
+$("#publier").onclick=()=>ouvrirPublication(false);
+// direct : publie sans redemander quand il n'y a qu'un seul changement
+function ouvrirPublication(direct){const r=resume(),m=el("p",{className:"msg",role:"alert"}),non=btn("Pas encore",()=>dlg.close(),"clair"),oui=btn("Oui, publier",async()=>{
     if(occupe)return;occupe=oui.disabled=non.disabled=true;oui.textContent="Publication en cours...";m.textContent="";
-    try{await publier(r);dlg.close();dessiner();toast("C'est publié. Le site sera à jour dans 10 minutes au plus.")}catch(x){m.textContent=texteErreur(x);oui.textContent="Réessayer"}occupe=oui.disabled=non.disabled=false});
-  fenetre(el("h2",{textContent:"Publier ces changements ?"}),el("ul",{},...r.slice(0,40).map(t=>el("li",{textContent:t})),r.length>40&&el("li",{textContent:`et ${r.length-40} autres`})),m,el("div",{className:"pied"},oui,non))};
+    try{await publier(r);dessiner();fenetre(el("h2",{textContent:"C'est publié"}),el("p",{textContent:"Le site sera à jour dans 10 minutes au plus. Actualisez-le ensuite pour voir le résultat."}),el("div",{className:"pied"},btn("D'accord",()=>dlg.close())))}catch(x){m.textContent=texteErreur(x);oui.textContent="Réessayer"}occupe=oui.disabled=non.disabled=false});
+  fenetre(el("h2",{textContent:"Publier ces changements ?"}),el("ul",{},...r.slice(0,40).map(t=>el("li",{textContent:t})),r.length>40&&el("li",{textContent:`et ${r.length-40} autres`})),m,el("div",{className:"pied"},oui,non));if(direct&&r.length==1)oui.click()}
 dlg.addEventListener("cancel",e=>{if(occupe)e.preventDefault()});
 async function publier(r){
   const parent=await tete(),actuel=await api(`/contents/${FICHIER}?ref=${parent}`);
