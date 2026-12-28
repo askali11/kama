@@ -1,0 +1,154 @@
+// Administration du site Kamaino. Les changements restent dans la page jusqu'à « Publier »,
+// puis sont enregistrés sur GitHub (donnees.js et photos) en une seule fois.
+"use strict";
+const DEPOT="askali11/kama",BRANCHE="main",FICHIER="donnees.js",API="https://api.github.com/repos/"+DEPOT;
+const ENTETE="// Contenu du site, modifié depuis la page admin/. Ne pas changer la première ligne de code.\nconst DONNEES = ";
+const $=s=>document.querySelector(s),copie=x=>JSON.parse(JSON.stringify(x));
+const el=(t,p={},...e)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(p))k in n?n[k]=v:n.setAttribute(k,v);n.append(...e.filter(x=>x!=null&&x!==false));return n};
+let cle="",orig=null,D=null,blobSha="",onglet="articles",filtre="tout",cherche="",occupe=false;
+const nouvelles=new Map(); // photos ajoutées : chemin -> {grande, mini, url}
+
+/* GitHub */
+class Souci extends Error{}
+async function api(chemin,corps,methode){
+  let r;try{r=await fetch(API+chemin,{method:methode||(corps?"POST":"GET"),cache:"no-store",headers:{Authorization:"Bearer "+cle,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},body:corps&&JSON.stringify(corps)})}
+  catch{throw new Souci("Pas de connexion internet. Vérifiez votre réseau, puis réessayez.")}
+  if(r.ok)return r.json();
+  if(r.status==401)throw new Souci("La clé d'accès est incorrecte ou a expiré. Demandez une nouvelle clé au propriétaire du site.");
+  if(r.status==429||(r.status==403&&r.headers.get("x-ratelimit-remaining")=="0"))throw new Souci("Trop de demandes en peu de temps. Réessayez dans une heure.");
+  if(r.status==403||r.status==404)throw new Souci("Cette clé ne permet pas de modifier le site. Le propriétaire doit donner l'autorisation « Contents : Read and write » sur le dépôt kama.");
+  if(r.status==409||r.status==422)throw new Souci("Le site a été modifié au même moment. Réessayez dans un instant.");
+  throw new Souci("GitHub ne répond pas correctement (erreur "+r.status+"). Réessayez plus tard.");
+}
+const versB64=t=>{let s="";for(const o of new TextEncoder().encode(t))s+=String.fromCharCode(o);return btoa(s)};
+const deB64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const blobB64=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(",")[1]);f.onerror=ko;f.readAsDataURL(b)});
+function lire(t){const i=t.indexOf("const DONNEES = ");if(i<0)throw new Souci("Cette version ne peut pas être ouverte ici.");const d=JSON.parse(t.slice(i+16,t.lastIndexOf("}")+1));if(!Array.isArray(d.articles)||!Array.isArray(d.rubriques))throw new Souci("Le contenu du site est illisible.");return d}
+const tete=async()=>(await api("/git/ref/heads/"+BRANCHE)).object.sha;
+async function fichier(ref){const f=await api(`/contents/${FICHIER}?ref=${ref}`);return{d:lire(deB64(f.content)),sha:f.sha}}
+async function charger(){const f=await fichier(await tete());orig=f.d;D=copie(f.d);blobSha=f.sha;nouvelles.clear()}
+
+/* connexion */
+const stock=(s,v)=>{try{if(v===undefined)return s.getItem("kama-admin");v===null?s.removeItem("kama-admin"):s.setItem("kama-admin",v)}catch{return null}};
+async function entrer(k,verif){cle=k;if(verif)await api("/git/blobs",{content:"verification",encoding:"utf-8"});await charger();$("#connexion").hidden=true;$("#app").hidden=$("#sortir").hidden=false;dessiner()}
+$("#fcle").onsubmit=async e=>{e.preventDefault();const b=$("#fcle .btn"),k=$("#cle").value.trim();$("#cmsg").textContent="";b.disabled=true;b.textContent="Connexion...";
+  try{await entrer(k,true);stock($("#garder").checked?localStorage:sessionStorage,k);$("#cle").value=""}catch(x){cle="";$("#cmsg").textContent=texteErreur(x)}b.disabled=false;b.textContent="Se connecter"};
+$("#sortir").onclick=()=>{const f=()=>{stock(localStorage,null);stock(sessionStorage,null);orig=D=null;location.reload()};change()?demander("Se déconnecter sans publier ?","Vos changements non publiés seront perdus.","Se déconnecter",f):f()};
+const texteErreur=x=>x instanceof Souci?x.message:(console.error(x),"Une erreur est survenue. Rechargez la page et réessayez.");
+addEventListener("beforeunload",e=>{if(change())e.preventDefault()});
+
+/* outils d'affichage */
+let tt;const toast=t=>{$("#toast").textContent=t;clearTimeout(tt);tt=setTimeout(()=>$("#toast").textContent="",6000)};
+const change=()=>!!D&&JSON.stringify(D)!=JSON.stringify(orig);
+const prixTxt=a=>a.prix==null?"Sur devis":a.prix.toLocaleString("fr-FR",{minimumFractionDigits:a.prix%1?2:0})+" DH"+(a.unite?" "+a.unite:"");
+const nomRub=id=>D.rubriques.find(r=>r.id==id)?.nom||"";
+function image(p){const i=el("img",{alt:""});if(!p)return i;if(nouvelles.has(p)){i.src=nouvelles.get(p).url;return i}
+  const f="photos/mini/"+p.split("/").pop()+(p.startsWith("ajouts/")?".jpg":".webp");i.loading="lazy";i.onerror=()=>{i.onerror=null;i.src=`https://raw.githubusercontent.com/${DEPOT}/${BRANCHE}/${f}`};i.src="../"+f;return i}
+const btn=(t,f,c="")=>el("button",{type:"button",className:"btn "+c,textContent:t,onclick:f});
+const dlg=$("#dlg");
+function fenetre(...e){dlg.replaceChildren(...e);if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+function demander(titre,texte,oui,f){fenetre(el("h2",{textContent:titre}),el("p",{textContent:texte}),el("div",{className:"pied"},btn(oui,()=>{dlg.close();f()},"rouge"),btn("Non, revenir",()=>dlg.close(),"clair")))}
+const champ=(t,n,aide)=>el("label",{},t,n,aide&&el("small",{textContent:aide}));
+const coche=(t,v)=>{const i=el("input",{type:"checkbox",checked:!!v});return{i,l:el("label",{className:"case"},i,t)}};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+
+/* photos : réduites dans le navigateur avant l'envoi */
+function reduire(img,max){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=el("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("image")),"image/jpeg",.84))}
+async function preparer(f){const u=URL.createObjectURL(f),i=new Image();i.src=u;try{await i.decode()}catch{URL.revokeObjectURL(u);throw new Souci("Cette photo ne peut pas être lue. Choisissez une photo JPG ou PNG.")}
+  const g=await reduire(i,1600),m=await reduire(i,700),petite=Math.max(i.naturalWidth,i.naturalHeight)<800;URL.revokeObjectURL(u);const p="ajouts/photo-"+id();nouvelles.set(p,{grande:g,mini:m,url:URL.createObjectURL(m)});return{p,petite}}
+function choixPhoto(depart,obligatoire,apres){let p=depart;const boite=el("div",{className:"photo"}),m=el("p",{className:"msg",role:"alert"}),e=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp"});
+  const zone=el("div",{},el("label",{},e,el("span",{className:"btn clair",textContent:depart?"Changer la photo":"Choisir une photo"}))),ret=btn("Retirer la photo",()=>{p="";voir()},"clair");
+  const voir=()=>{boite.replaceChildren(image(p),zone,...(!obligatoire&&p?[ret]:[]),m)};
+  e.onchange=async()=>{if(!e.files[0])return;m.textContent="Préparation de la photo...";try{const r=await preparer(e.files[0]);p=r.p;voir();m.textContent=r.petite?"Cette photo est petite : elle risque d'être floue.":"";apres?.()}catch(x){m.textContent=texteErreur(x)}e.value=""};
+  voir();return{boite,valeur:()=>p}}
+
+/* onglets */
+const VUES={articles:["Articles",vArticles],rubriques:["Rubriques",vRubriques],accueil:["Grandes images d'accueil",vAccueil],contact:["Coordonnées",vContact],historique:["Versions précédentes",vHistorique],aide:["Aide",vAide]};
+function dessiner(){$("#onglets").replaceChildren(...Object.entries(VUES).map(([k,[t]])=>el("button",{type:"button",textContent:t,ariaPressed:String(k==onglet),onclick:()=>{onglet=k;dessiner();scrollTo(0,0)}})));$("#vue").replaceChildren();VUES[onglet][1]($("#vue"));barre()}
+function barre(){const c=change();$("#barre").hidden=!c;if(c)$("#etat").textContent="Vos changements ne sont pas encore visibles sur le site."}
+const haut=(t,p,b)=>el("div",{className:"haut"},el("div",{},el("h2",{textContent:t}),el("p",{textContent:p})),b);
+
+function vArticles(v){
+  const liste=el("div"),nb=el("p",{role:"status"}),q=el("input",{type:"search",placeholder:"Chercher un article",ariaLabel:"Chercher un article",value:cherche});
+  if(filtre!="tout"&&!nomRub(filtre))filtre="tout";
+  const puces=el("div",{className:"puces",role:"group",ariaLabel:"Rubriques"});
+  const maj=()=>{puces.replaceChildren(...[["tout","Toutes"],...D.rubriques.map(r=>[r.id,r.nom])].map(([k,t])=>el("button",{type:"button",ariaPressed:String(k==filtre),textContent:`${t} (${D.articles.filter(a=>k=="tout"||a.cat==k).length})`,onclick:()=>{filtre=k;maj()}})));
+    const n=s=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase(),l=D.articles.filter(a=>(filtre=="tout"||a.cat==filtre)&&n(a.nom+" "+a.marque+" "+a.desc).includes(n(cherche.trim())));
+    nb.textContent=l.length?l.length+(l.length>1?" articles":" article"):"Aucun article ici.";
+    liste.replaceChildren(...l.map(a=>el("div",{className:"ligne"},image(a.photo),el("div",{},el("b",{textContent:a.nom}),el("small",{textContent:[nomRub(a.cat),a.marque,a.prov&&"photo provisoire",a.vedette&&"sur l'accueil"].filter(Boolean).join(", ")}),el("div",{className:"prix",textContent:prixTxt(a)})),
+      el("div",{className:"actions"},btn("Modifier",()=>fArticle(a),"clair"),btn("Supprimer",()=>demander("Supprimer cet article ?",`« ${a.nom} » sera retiré du site quand vous publierez.`,"Oui, supprimer",()=>{D.articles=D.articles.filter(x=>x.id!=a.id);dessiner();toast("Article supprimé. Pensez à publier.")}),"rouge")))))};
+  q.oninput=()=>{cherche=q.value;maj()};
+  v.append(haut("Articles","Choisissez une rubrique, puis modifiez, supprimez ou ajoutez un article.",btn("Ajouter un article",()=>fArticle(null))),q,puces,nb,liste);maj()}
+
+function fArticle(a){
+  const neuf=!a;a=a||{id:"n"+id(),cat:filtre!="tout"?filtre:D.rubriques[0]?.id,nom:"",marque:"",desc:"",prix:null,unite:"",photo:"",promo:false,prov:false,vedette:false};
+  if(!D.rubriques.length)return toast("Créez d'abord une rubrique.");
+  const nom=el("input",{value:a.nom,maxLength:90}),cat=el("select",{},...D.rubriques.map(r=>new Option(r.nom,r.id,false,r.id==a.cat))),marque=el("input",{value:a.marque,maxLength:40}),desc=el("textarea",{value:a.desc,maxLength:400}),
+    dev=el("input",{type:"radio",name:"tp",checked:!neuf&&a.prix==null}),fix=el("input",{type:"radio",name:"tp",checked:neuf||a.prix!=null}),prix=el("input",{inputMode:"decimal",value:a.prix==null?"":String(a.prix).replace(".",","),ariaLabel:"Prix en dirhams",placeholder:"Exemple : 1385"}),unite=el("input",{value:a.unite,maxLength:20,placeholder:"Exemple : le mètre"}),
+    promo=coche("Afficher l'étiquette « Promo »",a.promo),prov=coche("Afficher l'étiquette « Photo provisoire »",a.prov),ved=coche("Montrer cet article sur la page d'accueil, avec les prix",a.vedette),m=el("p",{className:"msg",role:"alert"});
+  const photo=choixPhoto(a.photo,true,()=>prov.i.checked=false),prixOn=()=>{prix.disabled=unite.disabled=dev.checked};dev.onchange=fix.onchange=prixOn;prixOn();
+  const f=el("form",{noValidate:true},photo.boite,champ("Titre",nom),champ("Rubrique",cat),champ("Description",desc,"Matière, dimensions, couleurs... Facultatif."),
+    el("fieldset",{},el("legend",{textContent:"Prix"}),el("label",{className:"case"},fix,"Prix en dirhams (affiché « à partir de »)"),prix,el("label",{className:"case"},dev,"Sur devis")),champ("Prix pour",unite,"Facultatif. Laissez vide si le prix est pour l'article entier."),champ("Marque",marque,"Facultatif."),promo.l,prov.l,ved.l,m,
+    el("div",{className:"pied"},el("button",{className:"btn",textContent:neuf?"Ajouter":"Valider"}),btn("Fermer sans valider",()=>dlg.close(),"clair")));
+  f.onsubmit=e=>{e.preventDefault();const n=nom.value.trim(),p=lirePrix(prix.value);
+    const err=!photo.valeur()?"Choisissez une photo.":!n?"Écrivez un titre.":D.articles.some(x=>x.id!=a.id&&x.nom.toLowerCase()==n.toLowerCase())?"Un autre article porte déjà ce titre.":fix.checked&&p==null?"Écrivez un prix en chiffres, par exemple 1385, ou choisissez « Sur devis ».":"";
+    if(err){m.textContent=err;m.scrollIntoView({block:"center"});return}
+    const r={id:a.id,cat:cat.value,nom:n,marque:marque.value.trim(),desc:desc.value.trim(),prix:dev.checked?null:p,unite:dev.checked?"":unite.value.trim(),photo:photo.valeur(),promo:promo.i.checked,prov:prov.i.checked,vedette:ved.i.checked};
+    const i=D.articles.findIndex(x=>x.id==a.id);i<0?D.articles.unshift(r):D.articles[i]=r;dlg.close();dessiner();toast((neuf?"Article ajouté.":"Article modifié.")+" Pensez à publier.")};
+  fenetre(el("h2",{textContent:neuf?"Ajouter un article":"Modifier l'article"}),f)}
+// accepte 1385, 1 385, 1385,50, 1.385 et 1385 DH
+function lirePrix(t){t=t.replace(/dhs?|mad/i,"").replace(/[\s\u00a0\u202f]/g,"");if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".");return/^\d{1,7}(\.\d{1,2})?$/.test(t)&&+t>0?+t:null}
+
+function bouger(l,i,d){const[x]=l.splice(i,1);l.splice(i+d,0,x);dessiner()}
+const ordre=(l,i)=>[i>0&&btn("Monter",()=>bouger(l,i,-1),"clair"),i<l.length-1&&btn("Descendre",()=>bouger(l,i,1),"clair")];
+function vRubriques(v){v.append(haut("Rubriques","Les rubriques rangent vos articles. Une rubrique sans article n'apparaît pas sur le site.",btn("Ajouter une rubrique",()=>fRubrique(null))),
+  ...D.rubriques.map((r,i)=>{const n=D.articles.filter(a=>a.cat==r.id).length;return el("div",{className:"ligne"},image(r.photo),el("div",{},el("b",{textContent:r.nom}),el("small",{textContent:`${n} article${n>1?"s":""}${r.realisation?", dans « Nos réalisations »":""}`})),el("div",{className:"actions"},btn("Modifier",()=>fRubrique(r),"clair"),...ordre(D.rubriques,i),
+    btn("Supprimer",()=>n?fenetre(el("h2",{textContent:"Cette rubrique contient des articles"}),el("p",{textContent:`Déplacez ou supprimez d'abord ses ${n} article(s) dans l'onglet Articles.`}),el("div",{className:"pied"},btn("D'accord",()=>dlg.close()))):demander("Supprimer cette rubrique ?",`« ${r.nom} » sera retirée du site.`,"Oui, supprimer",()=>{D.rubriques=D.rubriques.filter(x=>x!=r);dessiner()}),"rouge")))}))}
+function fRubrique(r){const neuf=!r;r=r||{id:"r"+id(),nom:"",texte:"",photo:"",realisation:false};const nom=el("input",{value:r.nom,maxLength:40}),txt=el("input",{value:r.texte,maxLength:60}),re=coche("Montrer ses articles dans « Nos réalisations » sur l'accueil",r.realisation),ph=choixPhoto(r.photo,false),m=el("p",{className:"msg",role:"alert"});
+  const f=el("form",{noValidate:true},ph.boite,el("small",{textContent:"Avec une photo, la rubrique apparaît dans « Nos collections » sur l'accueil."}),champ("Nom",nom),champ("Petit texte",txt,"Facultatif."),re.l,m,el("div",{className:"pied"},el("button",{className:"btn",textContent:"Valider"}),btn("Fermer sans valider",()=>dlg.close(),"clair")));
+  f.onsubmit=e=>{e.preventDefault();const n=nom.value.trim();if(!n||D.rubriques.some(x=>x.id!=r.id&&x.nom.toLowerCase()==n.toLowerCase())){m.textContent=n?"Ce nom existe déjà.":"Écrivez un nom.";return}
+    const x={id:r.id,nom:n,texte:txt.value.trim(),photo:ph.valeur(),realisation:re.i.checked},i=D.rubriques.findIndex(y=>y.id==r.id);i<0?D.rubriques.push(x):D.rubriques[i]=x;dlg.close();dessiner()};
+  fenetre(el("h2",{textContent:neuf?"Ajouter une rubrique":"Modifier la rubrique"}),f)}
+
+function vAccueil(v){v.append(haut("Grandes images d'accueil","Elles défilent en haut du site. Trois ou quatre images suffisent.",D.accueil.length<6&&btn("Ajouter une image",()=>fSlide(-1))),
+  ...D.accueil.map((s,i)=>el("div",{className:"ligne"},image(s.photo),el("div",{},el("b",{textContent:s.titre}),el("small",{textContent:s.texte})),el("div",{className:"actions"},btn("Modifier",()=>fSlide(i),"clair"),...ordre(D.accueil,i),D.accueil.length>1&&btn("Supprimer",()=>demander("Supprimer cette image ?",`« ${s.titre} » sera retirée de l'accueil.`,"Oui, supprimer",()=>{D.accueil.splice(i,1);dessiner()}),"rouge")))))}
+function fSlide(i){const s=D.accueil[i]||{photo:"",titre:"",texte:"",bouton:"Demander un devis",lien:"devis"},ph=choixPhoto(s.photo,true),ti=el("input",{value:s.titre,maxLength:60}),te=el("textarea",{value:s.texte,maxLength:160}),bo=el("input",{value:s.bouton,maxLength:30}),li=el("select",{},...[["devis","Demande de devis"],["realisations","Nos réalisations"],["tarifs","Tous les prix"],...D.rubriques.map(r=>[r.id,"Rubrique : "+r.nom])].map(([k,t])=>new Option(t,k,false,k==s.lien))),m=el("p",{className:"msg",role:"alert"});
+  const f=el("form",{noValidate:true},ph.boite,champ("Titre",ti),champ("Texte",te),champ("Texte du bouton",bo),champ("Le bouton ouvre",li),m,el("div",{className:"pied"},el("button",{className:"btn",textContent:"Valider"}),btn("Fermer sans valider",()=>dlg.close(),"clair")));
+  f.onsubmit=e=>{e.preventDefault();if(!ph.valeur()||!ti.value.trim()||!bo.value.trim()){m.textContent="Il faut une photo, un titre et un texte de bouton.";return}const x={photo:ph.valeur(),titre:ti.value.trim(),texte:te.value.trim(),bouton:bo.value.trim(),lien:li.value};i<0?D.accueil.push(x):D.accueil[i]=x;dlg.close();dessiner()};
+  fenetre(el("h2",{textContent:i<0?"Ajouter une image":"Modifier l'image"}),f)}
+
+const telOk=t=>{const c=t.replace(/[^\d+]/g,"").replace(/^00/,"+");return/^0\d{9}$/.test(c)||/^\+\d{9,15}$/.test(c)};
+function vContact(v){const k=D.contact,ad=el("textarea",{value:k.adresse.join("\n")}),te=el("textarea",{value:k.telephones.join("\n")}),wa=el("input",{value:k.whatsapp,inputMode:"tel"}),ig=el("input",{value:k.instagram}),no=el("textarea",{value:D.note}),m=el("p",{className:"msg",role:"alert"});
+  const f=el("form",{noValidate:true},champ("Adresse",ad,"Une information par ligne. Mettez les repères entre parenthèses."),champ("Téléphones",te,"Un numéro par ligne. Un numéro qui commence par 0 est considéré comme marocain."),champ("Numéro WhatsApp",wa,"Les demandes de devis arrivent sur ce numéro."),champ("Nom du compte Instagram",ig),champ("Texte sur les prix",no,"Affiché en haut de la page des prix."),m,el("button",{className:"btn",textContent:"Valider"}));
+  f.onsubmit=e=>{e.preventDefault();const L=x=>x.value.split("\n").map(s=>s.trim()).filter(Boolean),t=L(te),a=L(ad),w=wa.value.trim(),g=ig.value.trim().replace(/^.*instagram\.com\//,"").replace(/^@/,"").replace(/[/?].*$/,"");
+    m.textContent=!a.length?"Écrivez l'adresse.":!t.length||!t.every(telOk)?"Vérifiez les téléphones : 10 chiffres, ou un numéro qui commence par +.":w&&!telOk(w)?"Vérifiez le numéro WhatsApp.":g&&!/^[\w.]+$/.test(g)?"Vérifiez le nom du compte Instagram.":"";if(m.textContent)return;
+    D.contact={adresse:a,telephones:t,whatsapp:w,instagram:g};D.note=no.value.trim();dessiner();toast(change()?"Coordonnées modifiées. Pensez à publier.":"Rien n'a changé.")};
+  v.append(haut("Coordonnées","Elles apparaissent en bas des pages et à côté du devis."),f)}
+
+async function vHistorique(v){const z=el("div",{textContent:"Chargement..."});v.append(haut("Versions précédentes","En cas d'erreur, rouvrez une ancienne version, vérifiez-la, puis publiez."),z);
+  try{const l=await api(`/commits?sha=${BRANCHE}&path=${FICHIER}&per_page=20`);z.replaceChildren(...l.map((c,i)=>el("div",{className:"ligne"},el("div"),el("div",{},el("b",{textContent:new Date(c.commit.committer.date).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})}),el("small",{textContent:c.commit.message.split("\n")[0]})),el("div",{className:"actions"},i?btn("Rouvrir",()=>{const f=async()=>{try{D=(await fichier(c.sha)).d;onglet="articles";dessiner();toast("Ancienne version ouverte. Vérifiez, puis publiez.")}catch(x){toast(texteErreur(x))}};change()?demander("Remplacer vos changements ?","Vos changements non publiés seront perdus.","Oui, remplacer",f):f()},"clair"):"Version actuelle"))))}catch(x){z.textContent=texteErreur(x)}}
+function vAide(v){v.append(haut("Aide","Ce qu'il faut savoir pour gérer le site."),el("ol",{className:"aide"},...["Dans « Articles », touchez « Modifier » pour changer la photo, le titre, la description ou le prix.","Touchez « Valider ». Le changement est noté, mais pas encore visible sur le site.","Quand tout est prêt, touchez « Publier sur le site » en bas de l'écran.","Attendez jusqu'à 10 minutes, puis actualisez le site pour voir le résultat.","Pour une belle photo : bonne lumière, téléphone bien stable, meuble en entier.","En cas d'erreur après publication, allez dans « Versions précédentes ».","Ne donnez votre clé d'accès à personne. Si vous perdez votre téléphone, prévenez tout de suite le propriétaire du site."].map(t=>el("li",{textContent:t}))))}
+
+/* publication */
+function resume(){const r=[],o=new Map(orig.articles.map(a=>[a.id,a])),n=new Set(D.articles.map(a=>a.id));
+  for(const a of D.articles){const b=o.get(a.id);if(!b)r.push(`Ajouté : ${a.nom} (${prixTxt(a)})`);else if(JSON.stringify(a)!=JSON.stringify(b))r.push(`Modifié : ${a.nom}`+(prixTxt(a)!=prixTxt(b)?`, prix ${prixTxt(b)} → ${prixTxt(a)}`:""))}
+  for(const b of orig.articles)if(!n.has(b.id))r.push("Supprimé : "+b.nom);
+  for(const[k,t]of[["rubriques","Rubriques modifiées"],["accueil","Images d'accueil modifiées"],["contact","Coordonnées modifiées"],["note","Texte sur les prix modifié"]])if(JSON.stringify(D[k])!=JSON.stringify(orig[k]))r.push(t);
+  return r.length?r:["Ordre des articles modifié"]}
+$("#annuler").onclick=()=>demander("Annuler tous vos changements ?","Tout ce qui n'est pas publié sera perdu.","Oui, tout annuler",()=>{D=copie(orig);nouvelles.clear();dessiner()});
+$("#publier").onclick=()=>{const r=resume(),m=el("p",{className:"msg",role:"alert"}),non=btn("Pas encore",()=>dlg.close(),"clair"),oui=btn("Oui, publier",async()=>{
+    if(occupe)return;occupe=oui.disabled=non.disabled=true;oui.textContent="Publication en cours...";m.textContent="";
+    try{await publier(r);dlg.close();dessiner();toast("C'est publié. Le site sera à jour dans 10 minutes au plus.")}catch(x){m.textContent=texteErreur(x);oui.textContent="Réessayer"}occupe=oui.disabled=non.disabled=false});
+  fenetre(el("h2",{textContent:"Publier ces changements ?"}),el("ul",{},...r.slice(0,40).map(t=>el("li",{textContent:t})),r.length>40&&el("li",{textContent:`et ${r.length-40} autres`})),m,el("div",{className:"pied"},oui,non))};
+dlg.addEventListener("cancel",e=>{if(occupe)e.preventDefault()});
+async function publier(r){
+  const parent=await tete(),actuel=await api(`/contents/${FICHIER}?ref=${parent}`);
+  if(actuel.sha!=blobSha)throw new Souci("Une autre personne a publié des changements entre-temps. Notez les vôtres, touchez « Tout annuler », puis rechargez la page.");
+  const texte=ENTETE+JSON.stringify(D,null,1)+";\n",arbre=[],blob=async(path,content)=>arbre.push({path,mode:"100644",type:"blob",sha:(await api("/git/blobs",{content,encoding:"base64"})).sha});
+  for(const[p,f]of nouvelles)if(JSON.stringify(D).includes(`"${p}"`)){await blob(`photos/${p}.jpg`,await blobB64(f.grande));await blob(`photos/mini/${p.split("/").pop()}.jpg`,await blobB64(f.mini))}
+  await blob(FICHIER,versB64(texte));const sha=arbre.at(-1).sha;
+  const base=(await api("/git/commits/"+parent)).tree.sha,t=await api("/git/trees",{base_tree:base,tree:arbre});
+  const c=await api("/git/commits",{message:("Admin : "+r.join(" ; ")).slice(0,200),tree:t.sha,parents:[parent]});
+  await api("/git/refs/heads/"+BRANCHE,{sha:c.sha,force:false},"PATCH");orig=copie(D);blobSha=sha}
+
+const k0=stock(sessionStorage)||stock(localStorage);if(k0)entrer(k0).catch(x=>{cle="";$("#cmsg").textContent=texteErreur(x)});
