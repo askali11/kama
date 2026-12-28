@@ -127,9 +127,18 @@ if(accueil){
   // envoi par WhatsApp, par e-mail, ou les deux, selon les coordonnées réglées dans admin/
   const mail=(K.email||"").trim(),B=$("form .btn"),BM=$("#parmail");
   if(mail){if(wa){B.textContent="Envoyer par WhatsApp";BM.hidden=false}else{B.textContent="Envoyer par e-mail";B.value="mail"}}
-  $("form").onsubmit=async e=>{e.preventDefault();const t=`Bonjour, je suis ${$("#nom").value}. Devis pour : ${$("#prod").value}. ${$("#msg").value.trim()}`;
-    if(mail&&e.submitter?.value=="mail"){const u="mailto:"+encodeURIComponent(mail).replace("%40","@")+"?subject="+encodeURIComponent("Demande de devis : "+$("#prod").value)+"&body="+encodeURIComponent(t);
-      $("#info").replaceChildren("Votre messagerie s'ouvre avec le message : il reste à l'envoyer. Si rien ne s'ouvre, écrivez à ",el("a",{href:u,textContent:mail}),".");el("a",{href:u}).click();return}
+  // e-mail envoyé par formsubmit.co ; en cas d'échec, on propose la messagerie du client
+  const envoyer=async(b,t)=>{const o=$("#info"),nom=b.textContent,sujet="Demande de devis : "+$("#prod").value,k=$("#joindre").value.trim();
+    b.disabled=true;b.textContent="Envoi en cours...";o.textContent="";let ok=false;
+    try{const r=await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(mail),{method:"POST",signal:AbortSignal.timeout(20000),headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({_subject:sujet,_template:"table",_honey:$("#site").value,Nom:$("#nom").value,Contact:k,Produit:$("#prod").value,Besoin:$("#msg").value.trim(),...(/^\S+@\S+\.\S+$/.test(k)?{_replyto:k}:{})})});
+      const d=await r.json();ok=r.ok&&String(d.success)=="true"}catch{}
+    b.disabled=false;b.textContent=nom;
+    if(ok){o.textContent="Merci, votre demande est envoyée. Nous vous répondrons bientôt.";$("#msg").value=""}
+    else o.replaceChildren("L'envoi n'a pas fonctionné. ",el("a",{href:"mailto:"+encodeURIComponent(mail).replace("%40","@")+"?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(t),textContent:"Envoyez votre demande depuis votre messagerie"}),wa?" ou utilisez WhatsApp.":".")};
+  if(mail)$("#avis").hidden=false;
+  $("form").onsubmit=async e=>{e.preventDefault();const t=`Bonjour, je suis ${$("#nom").value}. Devis pour : ${$("#prod").value}. ${$("#msg").value.trim()} Pour me joindre : ${$("#joindre").value.trim()}`;
+    if(mail&&e.submitter?.value=="mail"){envoyer(e.submitter,t);return}
     if(wa){const a=document.createElement("a");a.href=lienWA(t);a.target="_blank";a.rel="noopener";a.textContent="Ouvrir WhatsApp avec votre message";$("#info").replaceChildren(a);a.click();return}
     if(!INSTAGRAM){$("#info").textContent="Appelez-nous pour finaliser votre demande.";return}
     let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}
