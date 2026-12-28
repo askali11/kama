@@ -4,13 +4,19 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 document.documentElement.classList.add("js");
 const intl=t=>{t=String(t||"").replace(/[^\d+]/g,"").replace(/^00/,"+");return t[0]=="+"?t:t[0]=="0"?"+212"+t.slice(1):t?"+"+t:""};
 const D=DONNEES,K=D.contact,WHATSAPP=intl(K.whatsapp).slice(1),INSTAGRAM=K.instagram?"https://www.instagram.com/"+encodeURIComponent(K.instagram):"";
-const ART=D.articles.filter(a=>D.rubriques.some(c=>c.id==a.cat)),RUB=[...D.rubriques.filter(c=>!c.realisation),...D.rubriques.filter(c=>c.realisation)].filter(c=>ART.some(a=>a.cat==c.id));
+const ART=D.articles.filter(a=>!a.masque&&D.rubriques.some(c=>c.id==a.cat)),RUB=[...D.rubriques.filter(c=>!c.realisation),...D.rubriques.filter(c=>c.realisation)].filter(c=>ART.some(a=>a.cat==c.id));
 const CATEGORIES=Object.fromEntries(D.rubriques.map(c=>[c.id,c.nom])),real1=id=>D.rubriques.some(c=>c.id==id&&c.realisation);
 const el=(t,p={},...e)=>{const n=Object.assign(document.createElement(t),p);n.append(...e);return n};
 const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const mini=p=>"photos/mini/"+p.split("/").pop()+(p.startsWith("ajouts/")?".jpg":".webp"), grande=p=>"photos/"+p+".jpg";
 const dh=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0})+" DH";
 const prixTexte=p=>p.prix==null?"Prix sur devis":"À partir de "+dh(p.prix)+(p.unite?" "+p.unite:"");
+const enPromo=p=>p.promo&&p.prix!=null&&p.ancien>p.prix;
+const barre=p=>el("s",{ariaLabel:"Ancien prix : "+dh(p.ancien),textContent:dh(p.ancien)});
+// statistiques GoatCounter, sans cookies : actives seulement si un code est réglé dans admin/
+const attente=[];
+const compter=(quoi,p)=>{const e={path:quoi+"-"+p.id,title:p.nom,event:true};if(!D.stats)return;try{window.goatcounter?.count?goatcounter.count(e):attente.push(e)}catch{}};
+if(/^[a-z0-9-]+$/.test(D.stats||"")){window.goatcounter={path:location.pathname};const c=el("script",{async:true,src:"https://gc.zgo.at/count.js",onload:()=>attente.splice(0).forEach(e=>{try{goatcounter.count(e)}catch{}})});c.dataset.goatcounter=`https://${D.stats}.goatcounter.com/count`;document.head.append(c)}
 const accueil=!!$("#devis"), wa=/^\d{10,15}$/.test(WHATSAPP);
 const lienWA=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 
@@ -23,11 +29,12 @@ function carte(p){
   $("small",c).textContent=p.marque||CATEGORIES[p.cat];$("h3",c).textContent=p.nom;p.desc?$(".desc",c).textContent=p.desc:$(".desc",c).remove();
   const x=$(".prix",c);
   if(p.prix==null)x.innerHTML="<b>Sur devis</b>";
-  else{x.innerHTML="À partir de<b></b>";$("b",x).textContent=dh(p.prix)+(p.unite?" "+p.unite:"")}
+  else{x.replaceChildren("À partir de ",...(enPromo(p)?[barre(p)]:[]),el("b",{textContent:dh(p.prix)+(p.unite?" "+p.unite:"")}))}
   const e=(t,k)=>{const s=document.createElement("span");s.className="eti "+k;s.textContent=t;$(".photo",c).append(s)};
-  if(p.prov)e("Photo provisoire","");if(p.promo)e("Promo","promo");
+  if(p.prov)e("Photo provisoire","");if(p.epuise){e("Épuisé","epuise");c.classList.add("fini")}else if(p.promo)e(enPromo(p)?"Promo -"+Math.max(1,Math.round(100-p.prix/p.ancien*100))+" %":"Promo","promo");
   const a=$("a",c);a.href=(accueil?"":"index.html?produit="+encodeURIComponent(p.nom))+"#devis";
-  a.onclick=()=>{if(accueil)choisir(p.nom,p.cat)};
+  if(p.epuise)a.textContent="Demander la disponibilité";
+  a.onclick=()=>{compter("devis",p);if(accueil)choisir(p.nom,p.cat)};
   return c;
 }
 function remplir(zone,liste){zone.replaceChildren(...liste.map(p=>{const c=carte(p);$(".photo",c).onclick=()=>ouvrir(liste,liste.indexOf(p));return c}));reveler(zone)}
@@ -38,11 +45,14 @@ function reveler(r=document){$$(".rv:not(.vu)",r).forEach(e=>io?io.observe(e):e.
 
 /* photo agrandie : flèches, glissement, pincement, double appui */
 const z=document.createElement("dialog");z.id="zoom";z.setAttribute("aria-label","Photo agrandie");
-z.innerHTML=`<div class="vue"><img alt=""></div><button class="x" type="button" aria-label="Fermer">✕</button><button class="g" type="button" aria-label="Photo précédente">‹</button><button class="d" type="button" aria-label="Photo suivante">›</button><p><span></span><small></small><b></b></p>`;
+z.innerHTML=`<div class="vue"><img alt=""></div><button class="x" type="button" aria-label="Fermer">✕</button><button class="g" type="button" aria-label="Photo précédente">‹</button><button class="d" type="button" aria-label="Photo suivante">›</button><p><span></span><small></small><b></b><i class="act"><button class="pt" type="button">Partager</button><a class="pt" href="#devis"></a></i></p>`;
 document.body.append(z);
 const vue=$(".vue",z),im=$("img",z);let L=[],n=0,k=1,x=0,y=0;const doigts=new Map();let dep=null,dernier=0,bouge=false;
 const poser=()=>{const w=vue.clientWidth*(k-1)/2,h=vue.clientHeight*(k-1)/2;x=k>1?Math.max(-w,Math.min(w,x)):x;y=k>1?Math.max(-h,Math.min(h,y)):0;im.style.transform=`translate(${x}px,${y}px) scale(${k})`;im.style.cursor=k>1?"grab":"zoom-in"};
-function montrer(i){n=(i+L.length)%L.length;k=1;x=y=0;poser();const p=L[n];im.src=grande(p.photo);im.alt=p.nom;$("span",z).textContent=p.nom+(p.prov?" (photo provisoire)":"");$("small",z).textContent=p.desc||"";$("b",z).textContent=prixTexte(p)}
+function montrer(i){n=(i+L.length)%L.length;k=1;x=y=0;poser();const p=L[n];im.src=grande(p.photo);im.alt=p.nom;$("span",z).textContent=p.nom+(p.prov?" (photo provisoire)":"");$("small",z).textContent=p.desc||"";$("b",z).replaceChildren(prixTexte(p),...(enPromo(p)?[" ",barre(p)]:[]),p.epuise?" (épuisé)":"");
+  const a=$("a.pt",z),s=$("button.pt",z);a.textContent=p.epuise?"Demander la disponibilité":"Demander un devis";a.href=(accueil?"":"index.html?produit="+encodeURIComponent(p.nom))+"#devis";
+  a.onclick=e=>{compter("devis",p);if(accueil){e.preventDefault();choisir(p.nom,p.cat);z.close();setTimeout(()=>$("#devis").scrollIntoView(),80)}};
+  s.textContent="Partager";s.onclick=async()=>{const url=new URL("tarifs.html?article="+p.id,location.href).href;try{if(navigator.share)await navigator.share({title:p.nom,text:p.nom+", "+prixTexte(p),url});else{await navigator.clipboard.writeText(url);s.textContent="Lien copié"}}catch{}};compter("vu",p)}
 function ouvrir(l,i){L=l;montrer(i);z.showModal();document.documentElement.style.overflow="hidden";try{history.pushState({zoom:1},"")}catch{}}
 z.addEventListener("close",()=>{document.documentElement.style.overflow="";doigts.clear();if(history.state?.zoom)history.back()});
 addEventListener("popstate",()=>{if(z.open)z.close()}); // le bouton Retour du téléphone ferme la photo
@@ -117,6 +127,8 @@ if(cat){
   const maj=()=>{let l=tous.filter(p=>v=="tout"||p.cat==v);if(tri.value)l=[...l].sort((a,b)=>(a.prix==null)-(b.prix==null)||tri.value*(a.prix-b.prix));remplir(cat,l);$("#nb").textContent=l.length+" articles"};
   const act=puces($("#filtres"),[["tout","Tout voir"],...RUB.map(c=>[c.id,c.nom])],c=>{v=c;maj()});
   tri.onchange=maj;const lire=()=>act(CATEGORIES[location.hash.slice(1)]?location.hash.slice(1):"tout");addEventListener("hashchange",lire);lire();
+  // lien partagé vers un article : tarifs.html?article=ID
+  const voulu=ART.find(a=>a.id==new URLSearchParams(location.search).get("article"));if(voulu){act(voulu.cat);const l=ART.filter(a=>a.cat==voulu.cat);setTimeout(()=>ouvrir(l,l.indexOf(voulu)),0)}
 }
 
 /* devis */
