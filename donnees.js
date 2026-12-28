@@ -284,7 +284,7 @@ const DONNEES = {
    "nom": "Dorsopedic Genius Série 15 Plus",
    "marque": "Simmons",
    "desc": "",
-   "prix": 9999,
+   "prix": 8888,
    "unite": "",
    "photo": "matelas-3",
    "promo": true,
