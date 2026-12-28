@@ -108,7 +108,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-surface",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "epuise": true
   },
   {
    "id": "a2",
