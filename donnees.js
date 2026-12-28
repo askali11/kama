@@ -287,7 +287,7 @@ const DONNEES = {
    "prix": 40950,
    "unite": "",
    "photo": "matelas-3",
-   "promo": false,
+   "promo": true,
    "prov": true,
    "vedette": true
   },
