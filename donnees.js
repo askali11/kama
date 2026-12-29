@@ -139,6 +139,7 @@ const DONNEES = {
    "prov": true,
    "vedette": true,
    "epuise": true,
+   "nouveau": true,
    "nom_ar": "مرتبة R Sensorio"
   },
   {
