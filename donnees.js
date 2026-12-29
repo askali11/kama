@@ -154,6 +154,7 @@ const DONNEES = {
    "promo": false,
    "prov": true,
    "vedette": false,
+   "best": true,
    "nom_ar": "مرتبة R Nascenzo"
   },
   {
