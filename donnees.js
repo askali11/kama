@@ -541,12 +541,14 @@ const DONNEES = {
    "nom": "Drap housse bébé cotonelle blanc",
    "marque": "Richbond",
    "desc": "",
-   "prix": 80,
+   "prix": 40,
    "unite": "",
    "photo": "provisoire/parure",
-   "promo": false,
+   "promo": true,
    "prov": true,
    "vedette": false,
+   "ancien": 80,
+   "flash": true,
    "nom_ar": "إزار بمطاط للأطفال Cotonelle أبيض"
   },
   {
