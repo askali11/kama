@@ -13,7 +13,12 @@ const DONNEES = {
   ],
   "whatsapp": "07 77 25 16 27",
   "email": "askali11@gmail.com",
-  "instagram": "kamaino_ameublement"
+  "instagram": "kamaino_ameublement",
+  "adresse_ar": [
+   "140 تجزئة يسرى، حي الزبير",
+   "(قرب كارفور ماركت ومقهى Number One)",
+   "الألفة، الدار البيضاء"
+  ]
  },
  "accueil": [
   {
@@ -21,28 +26,40 @@ const DONNEES = {
    "titre": "Des meubles pensés pour votre maison",
    "texte": "Salons, chambres et décors complets, réalisés à vos dimensions à Oulfa, Casablanca.",
    "bouton": "Voir nos réalisations",
-   "lien": "realisations"
+   "lien": "realisations",
+   "titre_ar": "أثاث مصمم لبيتكم",
+   "texte_ar": "صالونات وغرف نوم وديكور كامل، حسب مقاساتكم، في الألفة بالدار البيضاء.",
+   "bouton_ar": "شاهدوا إنجازاتنا"
   },
   {
    "photo": "chambre-1",
    "titre": "La chambre qui vous ressemble",
    "texte": "Lit capitonné, chevets et rangements, dans le tissu et la couleur de votre choix.",
    "bouton": "Demander un devis",
-   "lien": "devis"
+   "lien": "devis",
+   "titre_ar": "غرفة نوم تشبهكم",
+   "texte_ar": "سرير مبطن وطاولات جانبية وخزائن، بالثوب واللون الذي تختارونه.",
+   "bouton_ar": "اطلبوا الثمن"
   },
   {
    "photo": "salon-2",
    "titre": "Le salon marocain, sur mesure",
    "texte": "Banquettes et coussins ajustés à votre pièce, du mur à l'angle.",
    "bouton": "Voir les salons",
-   "lien": "salon"
+   "lien": "salon",
+   "titre_ar": "الصالون المغربي حسب المقاس",
+   "texte_ar": "مقاعد ووسائد مناسبة لغرفتكم، من الجدار إلى الزاوية.",
+   "bouton_ar": "شاهدوا الصالونات"
   },
   {
    "photo": "matelas-2",
    "titre": "Matelas Richbond et Simmons",
    "texte": "Comparez les modèles et leurs prix en dirhams.",
    "bouton": "Voir les prix",
-   "lien": "matelas"
+   "lien": "matelas",
+   "titre_ar": "مراتب Richbond و Simmons",
+   "texte_ar": "قارنوا بين الموديلات وأثمنتها بالدرهم.",
+   "bouton_ar": "شاهدوا الأثمنة"
   }
  ],
  "rubriques": [
@@ -51,49 +68,61 @@ const DONNEES = {
    "nom": "Décor de pièce complet",
    "texte": "Meubles, murs et finitions",
    "photo": "decor-1",
-   "realisation": true
+   "realisation": true,
+   "nom_ar": "ديكور غرفة كامل",
+   "texte_ar": "أثاث وجدران وتشطيبات"
   },
   {
    "id": "salon",
    "nom": "Salons marocains",
    "texte": "Aux dimensions de votre pièce",
    "photo": "salon-2",
-   "realisation": true
+   "realisation": true,
+   "nom_ar": "صالونات مغربية",
+   "texte_ar": "على مقاس غرفتكم"
   },
   {
    "id": "canape",
    "nom": "Canapés",
    "texte": "Modèle, tissu et couleur",
    "photo": "canape-2",
-   "realisation": true
+   "realisation": true,
+   "nom_ar": "أرائك",
+   "texte_ar": "الموديل والثوب واللون"
   },
   {
    "id": "chambre",
    "nom": "Chambres à coucher",
    "texte": "Lits, chevets, rangements",
    "photo": "chambre-6",
-   "realisation": true
+   "realisation": true,
+   "nom_ar": "غرف النوم",
+   "texte_ar": "أسرّة وطاولات جانبية وخزائن"
   },
   {
    "id": "matelas",
    "nom": "Matelas",
    "texte": "Richbond et Simmons",
    "photo": "matelas-3",
-   "realisation": false
+   "realisation": false,
+   "nom_ar": "مراتب",
+   "texte_ar": "Richbond و Simmons"
   },
   {
    "id": "banquette",
    "nom": "Banquettes",
    "texte": "",
    "photo": "",
-   "realisation": false
+   "realisation": false,
+   "nom_ar": "مقاعد الصالون"
   },
   {
    "id": "linge",
    "nom": "Linge de lit",
    "texte": "",
    "photo": "",
-   "realisation": false
+   "realisation": false,
+   "nom_ar": "بياضات السرير"
   }
  ],
  "articles": [
@@ -109,7 +138,8 @@ const DONNEES = {
    "promo": false,
    "prov": true,
    "vedette": true,
-   "epuise": true
+   "epuise": true,
+   "nom_ar": "مرتبة R Sensorio"
   },
   {
    "id": "a2",
@@ -122,7 +152,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Nascenzo"
   },
   {
    "id": "a3",
@@ -135,7 +166,8 @@ const DONNEES = {
    "photo": "matelas-2",
    "promo": false,
    "prov": false,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "مرتبة R Zen"
   },
   {
    "id": "a4",
@@ -148,7 +180,8 @@ const DONNEES = {
    "photo": "matelas-4",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Celia"
   },
   {
    "id": "a5",
@@ -161,7 +194,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-bord",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "مرتبة R Ergonomique"
   },
   {
    "id": "a6",
@@ -174,7 +208,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Médical صلبة جداً"
   },
   {
    "id": "a7",
@@ -187,7 +222,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-surface",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Médical صلبة"
   },
   {
    "id": "a8",
@@ -200,7 +236,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-bord",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Équilibre"
   },
   {
    "id": "a9",
@@ -213,7 +250,8 @@ const DONNEES = {
    "photo": "matelas-4",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Prestige"
   },
   {
    "id": "a10",
@@ -226,7 +264,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Confortech"
   },
   {
    "id": "a11",
@@ -239,7 +278,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-surface",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة R Luxe"
   },
   {
    "id": "a12",
@@ -252,7 +292,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة ملفوفة S Mousse بالإسفنج"
   },
   {
    "id": "a13",
@@ -265,7 +306,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-bord",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة ملفوفة S Ressorts بالنوابض"
   },
   {
    "id": "a14",
@@ -278,7 +320,8 @@ const DONNEES = {
    "photo": "matelas-1",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "مرتبة Softyrest Latex"
   },
   {
    "id": "a15",
@@ -291,7 +334,8 @@ const DONNEES = {
    "photo": "matelas-3",
    "promo": true,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "مرتبة Dorsopedic Genius Série 15 Plus"
   },
   {
    "id": "a16",
@@ -304,7 +348,8 @@ const DONNEES = {
    "photo": "matelas-1",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مرتبة Softyrest Visco"
   },
   {
    "id": "a17",
@@ -317,7 +362,8 @@ const DONNEES = {
    "photo": "matelas-3",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "مرتبة Dorsopedic Genius Série 15 Ultra"
   },
   {
    "id": "a18",
@@ -330,7 +376,8 @@ const DONNEES = {
    "photo": "salon-1",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Essentiel بالنوابض (أخضر، خمري)"
   },
   {
    "id": "a19",
@@ -343,7 +390,8 @@ const DONNEES = {
    "photo": "canape-3",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Elegance بالنوابض"
   },
   {
    "id": "a20",
@@ -356,7 +404,8 @@ const DONNEES = {
    "photo": "salon-1",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Original بالنوابض (أخضر، أحمر)"
   },
   {
    "id": "a21",
@@ -369,7 +418,8 @@ const DONNEES = {
    "photo": "provisoire/salon-marocain",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "مقعد صالون Elite بالنوابض"
   },
   {
    "id": "a22",
@@ -382,7 +432,8 @@ const DONNEES = {
    "photo": "salon-2",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Prestige بالنوابض"
   },
   {
    "id": "a23",
@@ -395,7 +446,8 @@ const DONNEES = {
    "photo": "salon-3",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Arène بالإسفنج (خمري، أخضر، ذهبي)"
   },
   {
    "id": "a24",
@@ -408,7 +460,8 @@ const DONNEES = {
    "photo": "salon-2",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Nile بالإسفنج (أزرق، خمري)"
   },
   {
    "id": "a25",
@@ -421,7 +474,8 @@ const DONNEES = {
    "photo": "salon-3",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Arène Zelija بالإسفنج"
   },
   {
    "id": "a26",
@@ -434,7 +488,8 @@ const DONNEES = {
    "photo": "canape-3",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Elixia بيج بالإسفنج"
   },
   {
    "id": "a27",
@@ -447,7 +502,8 @@ const DONNEES = {
    "photo": "provisoire/salon-marocain",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد صالون Eden بالإسفنج"
   },
   {
    "id": "a28",
@@ -460,7 +516,8 @@ const DONNEES = {
    "photo": "provisoire/draps",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "إزار مسطح Cotonelle"
   },
   {
    "id": "a29",
@@ -473,7 +530,8 @@ const DONNEES = {
    "photo": "provisoire/draps",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "إزار بمطاط Cotonelle"
   },
   {
    "id": "a30",
@@ -486,7 +544,8 @@ const DONNEES = {
    "photo": "provisoire/parure",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "إزار بمطاط للأطفال Cotonelle أبيض"
   },
   {
    "id": "a31",
@@ -499,7 +558,8 @@ const DONNEES = {
    "photo": "provisoire/couette",
    "promo": true,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "غلاف وسادة Cotonelle"
   },
   {
    "id": "a32",
@@ -512,7 +572,8 @@ const DONNEES = {
    "photo": "provisoire/couette",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "طقم أزر مخطط ساتان"
   },
   {
    "id": "a33",
@@ -525,7 +586,8 @@ const DONNEES = {
    "photo": "provisoire/couvre-lit",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "طقم غطاء لحاف بنقوش إثنية، قطن"
   },
   {
    "id": "a34",
@@ -538,7 +600,8 @@ const DONNEES = {
    "photo": "provisoire/parure",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "طقم غطاء لحاف Cotonelle"
   },
   {
    "id": "a35",
@@ -551,7 +614,8 @@ const DONNEES = {
    "photo": "provisoire/couette",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "طقم غطاء لحاف مخطط"
   },
   {
    "id": "a36",
@@ -564,7 +628,8 @@ const DONNEES = {
    "photo": "provisoire/parure",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "طقم غطاء لحاف بلون واحد، قطن"
   },
   {
    "id": "a37",
@@ -577,7 +642,8 @@ const DONNEES = {
    "photo": "provisoire/chambre-beige",
    "promo": false,
    "prov": true,
-   "vedette": true
+   "vedette": true,
+   "nom_ar": "لحاف R أبيض معتدل"
   },
   {
    "id": "a38",
@@ -590,7 +656,8 @@ const DONNEES = {
    "photo": "provisoire/chambre-beige",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "لحاف R أبيض دافئ"
   },
   {
    "id": "a39",
@@ -603,7 +670,8 @@ const DONNEES = {
    "photo": "provisoire/chambre-beige",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "لحاف R أبيض لأربعة فصول"
   },
   {
    "id": "a40",
@@ -616,7 +684,8 @@ const DONNEES = {
    "photo": "provisoire/draps",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "لحاف R بلون واحد"
   },
   {
    "id": "a41",
@@ -629,7 +698,8 @@ const DONNEES = {
    "photo": "provisoire/draps",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "لحاف R بلونين"
   },
   {
    "id": "a42",
@@ -642,7 +712,8 @@ const DONNEES = {
    "photo": "provisoire/couette",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "لحاف مخطط ساتان"
   },
   {
    "id": "a43",
@@ -655,7 +726,8 @@ const DONNEES = {
    "photo": "provisoire/parure",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "لحاف R فلانيل"
   },
   {
    "id": "a44",
@@ -668,7 +740,8 @@ const DONNEES = {
    "photo": "provisoire/couvre-lit",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "غطاء سرير Cotonelle بلون واحد"
   },
   {
    "id": "a45",
@@ -681,7 +754,8 @@ const DONNEES = {
    "photo": "provisoire/couvre-lit",
    "promo": true,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "غطاء سرير أخضر"
   },
   {
    "id": "a46",
@@ -694,7 +768,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-surface",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "طبقة إضافية للمرتبة R 500 غ"
   },
   {
    "id": "a47",
@@ -707,7 +782,8 @@ const DONNEES = {
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "طبقة إضافية للمرتبة R 1000 غ"
   },
   {
    "id": "a48",
@@ -720,7 +796,8 @@ const DONNEES = {
    "photo": "decor-1",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "غرفة جلوس مع أثاث تلفاز وصالون حسب المقاس"
   },
   {
    "id": "a49",
@@ -733,7 +810,8 @@ const DONNEES = {
    "photo": "decor-2",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "غرفة جلوس بسقف مضيء ومرآة"
   },
   {
    "id": "a50",
@@ -746,7 +824,8 @@ const DONNEES = {
    "photo": "decor-3",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "صالون بزخارف جدارية وطاولات منخفضة"
   },
   {
    "id": "a51",
@@ -759,7 +838,8 @@ const DONNEES = {
    "photo": "decor-4",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "ركن الأكل بطاولة مستديرة"
   },
   {
    "id": "a52",
@@ -772,7 +852,8 @@ const DONNEES = {
    "photo": "salon-2",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "صالون مغربي أزرق"
   },
   {
    "id": "a53",
@@ -785,7 +866,8 @@ const DONNEES = {
    "photo": "provisoire/salon-marocain",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "صالون مغربي بيج"
   },
   {
    "id": "a54",
@@ -798,7 +880,8 @@ const DONNEES = {
    "photo": "salon-3",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "مقعد مع خزانة من الخشب"
   },
   {
    "id": "a55",
@@ -811,7 +894,8 @@ const DONNEES = {
    "photo": "canape-2",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "أريكة زاوية كبيرة رمادية"
   },
   {
    "id": "a56",
@@ -824,7 +908,8 @@ const DONNEES = {
    "photo": "canape-1",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "أريكة زاوية مبطنة بالأزرار"
   },
   {
    "id": "a57",
@@ -837,7 +922,8 @@ const DONNEES = {
    "photo": "canape-3",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "أريكة بيضاء مع وسائد"
   },
   {
    "id": "a58",
@@ -850,7 +936,8 @@ const DONNEES = {
    "photo": "canape-4",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "وسائد متناسقة"
   },
   {
    "id": "a59",
@@ -863,7 +950,8 @@ const DONNEES = {
    "photo": "chambre-1",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "سرير مبطن أزرق داكن"
   },
   {
    "id": "a60",
@@ -876,7 +964,8 @@ const DONNEES = {
    "photo": "chambre-6",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "سرير بلون الطين"
   },
   {
    "id": "a61",
@@ -889,7 +978,8 @@ const DONNEES = {
    "photo": "chambre-2",
    "promo": false,
    "prov": false,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "غرفة نوم من الخشب الداكن"
   },
   {
    "id": "a62",
@@ -902,7 +992,8 @@ const DONNEES = {
    "photo": "provisoire/chambre-beige",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "سرير بيج"
   },
   {
    "id": "a63",
@@ -915,7 +1006,8 @@ const DONNEES = {
    "photo": "provisoire/chambre-capitonnee",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "سرير مبطن فاتح"
   },
   {
    "id": "a64",
@@ -928,8 +1020,10 @@ const DONNEES = {
    "photo": "provisoire/chambre-tete-de-lit",
    "promo": false,
    "prov": true,
-   "vedette": false
+   "vedette": false,
+   "nom_ar": "سرير بظهر كبير"
   }
  ],
- "stats": "kamaino"
+ "stats": "kamaino",
+ "note_ar": "الأثمنة تبدأ من الثمن المذكور، وهي مأخوذة من richbond.ma و simmons.ma على سبيل الإشارة. تختلف حسب المقاس واللون والعروض، لذلك أكدوها معنا قبل الطلب. ثمن مقاعد الصالون يتغير حسب العرض والطول."
 };
