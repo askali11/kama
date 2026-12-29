@@ -527,14 +527,12 @@ const DONNEES = {
    "nom": "Drap housse cotonelle",
    "marque": "Richbond",
    "desc": "",
-   "prix": 49.5,
+   "prix": 99,
    "unite": "",
    "photo": "provisoire/draps",
-   "promo": true,
+   "promo": false,
    "prov": true,
    "vedette": false,
-   "ancien": 99,
-   "flash": true,
    "nom_ar": "إزار بمطاط Cotonelle"
   },
   {
