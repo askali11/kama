@@ -7,7 +7,7 @@ const intl=t=>{t=String(t||"").replace(/[^\d+]/g,"").replace(/^00/,"+");return t
 const ar=document.documentElement.lang=="ar",t=s=>ar&&AR[s]||s;
 const D=structuredClone(DONNEES),BRUT=DONNEES.contact,K=D.contact;
 D.articles.forEach(a=>{a.nomFr=a.nom;a.tout=[a.nom,a.nom_ar,a.desc,a.desc_ar,a.marque].join(" ")});
-if(ar){const tr=(o,...k)=>k.forEach(c=>{if(o[c+"_ar"]?.length)o[c]=o[c+"_ar"]});D.articles.forEach(a=>tr(a,"nom","desc"));D.rubriques.forEach(a=>tr(a,"nom","texte"));D.accueil.forEach(a=>tr(a,"titre","texte","bouton"));tr(D,"note");tr(K,"adresse");
+if(ar){const tr=(o,...k)=>k.forEach(c=>{if(o[c+"_ar"]?.length)o[c]=o[c+"_ar"]});D.articles.forEach(a=>tr(a,"nom","desc"));D.rubriques.forEach(a=>tr(a,"nom","texte"));D.accueil.forEach(a=>tr(a,"titre","texte","bouton"));tr(D,"note","bandeau");tr(K,"adresse");
   document.title=t(document.title);const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const s=n.data.trim().replace(/\s+/g," ");if(AR[s])n.data=n.data.replace(n.data.trim(),AR[s])}
   $$("[placeholder],[aria-label],[alt]").forEach(e=>["placeholder","aria-label","alt"].forEach(k=>{const s=e.getAttribute(k);if(AR[s])e.setAttribute(k,AR[s])}))}
 const WHATSAPP=intl(K.whatsapp).slice(1),INSTAGRAM=K.instagram?"https://www.instagram.com/"+encodeURIComponent(K.instagram):"";
@@ -81,6 +81,16 @@ vue.onwheel=e=>{e.preventDefault();k=Math.max(1,Math.min(5,k*(e.deltaY<0?1.15:.8
 const h=$("header");addEventListener("scroll",()=>h.classList.toggle("bas",scrollY>30),{passive:true});
 $("#menu").onclick=e=>e.currentTarget.setAttribute("aria-expanded",h.classList.toggle("ouvert"));
 $$("nav a").forEach(a=>a.addEventListener("click",()=>{h.classList.remove("ouvert");$("#menu").setAttribute("aria-expanded",false)}));
+
+/* bandeau défilant : une copie lisible, les autres seulement pour l'effet ; un appui le met en pause */
+const bd=$("#bandeau"),ms=D.bandeau||[];
+if(!ms.length)bd.hidden=true;else{
+  const groupe=c=>{const p=el("p",{},...ms.map(m=>el("span",{textContent:m,dir:"auto"})));if(c)p.setAttribute("aria-hidden","true");return p};
+  const un=groupe(false);bd.replaceChildren(un);
+  if(!calme){const piste=el("div",{className:"piste"},un);bd.replaceChildren(piste);
+    const n=Math.ceil(Math.max(2600,innerWidth)/Math.max(100,un.getBoundingClientRect().width));piste.append(...Array.from({length:n*2-1},()=>groupe(true)));
+    piste.style.animationDuration=piste.scrollWidth/2/45+"s";bd.onclick=()=>bd.classList.toggle("stop")}
+}
 
 /* recherche et langue */
 const loupe=$("#loupe"),boite=$("#cherche");loupe.onclick=()=>{const q=$("#q");if(q){q.scrollIntoView({block:"center"});q.focus();return}boite.hidden=!boite.hidden;loupe.setAttribute("aria-expanded",!boite.hidden);if(!boite.hidden)$("input",boite).focus()};
