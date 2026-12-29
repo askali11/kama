@@ -6,6 +6,9 @@ const intl=t=>{t=String(t||"").replace(/[^\d+]/g,"").replace(/^00/,"+");return t
 // langue : arabe si choisie, avec retour au français quand une traduction manque
 const ar=document.documentElement.lang=="ar",t=s=>ar&&AR[s]||s;
 const D=structuredClone(DONNEES),BRUT=DONNEES.contact,K=D.contact;
+// ventes flash : après la date de fin, l'ancien prix revient tout seul
+const FIN=Date.parse(D.flash?.fin||"")||0,FLASH=FIN>Date.now();
+D.articles.forEach(a=>{if(a.flash&&!FLASH){if(a.ancien)a.prix=a.ancien;a.promo=a.flash=false;delete a.ancien}});
 D.articles.forEach(a=>{a.nomFr=a.nom;a.tout=[a.nom,a.nom_ar,a.desc,a.desc_ar,a.marque].join(" ")});
 if(ar){const tr=(o,...k)=>k.forEach(c=>{if(o[c+"_ar"]?.length)o[c]=o[c+"_ar"]});D.articles.forEach(a=>tr(a,"nom","desc"));D.rubriques.forEach(a=>tr(a,"nom","texte"));D.accueil.forEach(a=>tr(a,"titre","texte","bouton"));tr(D,"note","bandeau");tr(K,"adresse");
   document.title=t(document.title);const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const s=n.data.trim().replace(/\s+/g," ");if(AR[s])n.data=n.data.replace(n.data.trim(),AR[s])}
@@ -19,6 +22,7 @@ const mini=p=>"photos/mini/"+p.split("/").pop()+(p.startsWith("ajouts/")?".jpg":
 const dh=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0})+" "+t("DH");
 const prixTexte=p=>p.prix==null?t("Prix sur devis"):t("À partir de")+" "+dh(p.prix)+(p.unite?" "+p.unite:"");
 const enPromo=p=>p.promo&&p.prix!=null&&p.ancien>p.prix;
+const baisse=p=>Math.max(1,Math.floor(100-p.prix/p.ancien*100+1e-9)),moins=n=>ar?n+"%":"-"+n+" %";
 const barre=p=>el("s",{ariaLabel:t("Ancien prix")+" : "+dh(p.ancien),textContent:dh(p.ancien)});
 // statistiques GoatCounter, sans cookies : actives seulement si un code est réglé dans admin/
 const attente=[];
@@ -38,7 +42,7 @@ function carte(p){
   if(p.prix==null)x.innerHTML="<b>"+t("Sur devis")+"</b>";
   else{x.replaceChildren(t("À partir de")+" ",...(enPromo(p)?[barre(p)]:[]),el("b",{textContent:dh(p.prix)+(p.unite?" "+p.unite:"")}))}
   const e=(t,k)=>{const s=document.createElement("span");s.className="eti "+k;s.textContent=t;$(".photo",c).append(s)};
-  if(p.prov)e(t("Photo provisoire"),"");else if(p.nouveau)e(t("Nouveau"),"neuf");if(p.epuise){e(t("Épuisé"),"epuise");c.classList.add("fini")}else if(p.promo)e(enPromo(p)?t("Promo")+(ar?" ":" -")+Math.max(1,Math.round(100-p.prix/p.ancien*100))+(ar?"%":" %"):t("Promo"),"promo");
+  if(p.prov)e(t("Photo provisoire"),"");else if(p.nouveau)e(t("Nouveau"),"neuf");if(p.epuise){e(t("Épuisé"),"epuise");c.classList.add("fini")}else if(p.promo)e(enPromo(p)?t(p.flash?"Vente flash":"Promo")+" "+moins(baisse(p)):t("Promo"),"promo");
   const a=$("a",c);a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
   if(p.epuise)a.textContent=t("Demander la disponibilité");
   a.onclick=()=>{compter("devis",p);if(accueil)choisir(p.nom,p.cat)};
@@ -83,7 +87,8 @@ $("#menu").onclick=e=>e.currentTarget.setAttribute("aria-expanded",h.classList.t
 $$("nav a").forEach(a=>a.addEventListener("click",()=>{h.classList.remove("ouvert");$("#menu").setAttribute("aria-expanded",false)}));
 
 /* bandeau défilant : une copie lisible, les autres seulement pour l'effet ; un appui le met en pause */
-const bd=$("#bandeau"),ms=D.bandeau||[];
+const vf=ART.filter(a=>a.flash&&enPromo(a)&&!a.epuise),offre=vf.length?t("Jusqu'à")+" "+moins(Math.max(...vf.map(baisse)))+" "+t("sur une sélection d'articles"):"";
+const bd=$("#bandeau"),ms=[...(offre?[t("Ventes flash")+(ar?": ":" : ")+(ar?offre:offre[0].toLowerCase()+offre.slice(1))]:[]),...(D.bandeau||[])];
 if(!ms.length)bd.hidden=true;else{
   const groupe=c=>{const p=el("p",{},...ms.map(m=>el("span",{textContent:m,dir:"auto"})));if(c)p.setAttribute("aria-hidden","true");return p};
   const un=groupe(false);bd.replaceChildren(un);
@@ -95,7 +100,7 @@ if(!ms.length)bd.hidden=true;else{
 /* recherche et langue */
 const loupe=$("#loupe"),boite=$("#cherche");loupe.onclick=()=>{const q=$("#q");if(q){q.scrollIntoView({block:"center"});q.focus();return}boite.hidden=!boite.hidden;loupe.setAttribute("aria-expanded",!boite.hidden);if(!boite.hidden)$("input",boite).focus()};
 const lg=$("#langue");lg.textContent=ar?"Français":"العربية";lg.lang=ar?"fr":"ar";lg.onclick=()=>{const v=ar?"fr":"ar";try{localStorage.setItem("kama-langue",v)}catch{}const u=new URL(location.href);u.searchParams.set("lang",v);location.href=u.href;if(u.hash)location.reload()};
-const speciales=[["nouveautes","Nouveautés",p=>p.nouveau],["meilleures-ventes","Meilleures ventes",p=>p.best]].map(([id,nom,f])=>({id,nom:t(nom),l:ART.filter(f)})).filter(x=>x.l.length);
+const speciales=[["ventes-flash","Ventes flash",p=>vf.includes(p)],["nouveautes","Nouveautés",p=>p.nouveau],["meilleures-ventes","Meilleures ventes",p=>p.best]].map(([id,nom,f])=>({id,nom:t(nom),l:ART.filter(f)})).filter(x=>x.l.length);
 $$("[data-si]").forEach(e=>e.hidden=!speciales.some(x=>x.id==e.dataset.si));
 
 /* textes modifiables : adresse, téléphones, Instagram, carrousel, collections */
@@ -129,6 +134,9 @@ if(s){
 }
 
 /* accueil : prix et réalisations */
+if(offre&&$("#compte")){
+  $("#jusqua").textContent=offre;const cz=$("#compte"),un=["jours","heures","min","s"].map(u=>{const b=el("b");cz.append(el("span",{},b,t(u)));return b});
+  const tic=()=>{const r=Math.floor((FIN-Date.now())/1000);if(r<=0){clearInterval(ti);location.reload();return}[Math.floor(r/86400),Math.floor(r/3600)%24,Math.floor(r/60)%60,r%60].forEach((v,i)=>un[i].textContent=i?String(v).padStart(2,"0"):v)},ti=setInterval(tic,1000);tic()}
 const rail=$("#rail");
 if(rail){
   remplir(rail,ART.filter(p=>p.vedette));speciales.forEach(x=>remplir($(`[data-rail="${x.id}"]`),x.l));
