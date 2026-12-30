@@ -52,7 +52,7 @@ function carte(p){
   const e=(t,k)=>{const s=document.createElement("span");s.className="eti "+k;s.textContent=t;$(".photo",c).append(s)};
   if(p.prov)e(t("Photo provisoire"),"");else if(p.nouveau)e(t("Nouveau"),"neuf");if(p.epuise){e(t("Épuisé"),"epuise");c.classList.add("fini")}else if(p.promo)e(enPromo(p)?t(p.flash?"Vente flash":"Promo")+" "+moins(baisse(p)):t("Promo"),"promo");
   if(p.photos?.length)e(vues(p).length+" "+t("photos"),"nbp");
-  const a=$("a",c);a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
+  const a=$(".txt>a",c);a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
   if(aPage(p)){a.textContent=t(p.tailles?.length?"Voir les tailles et les prix":"Voir la fiche");a.href=page(p);return c}
   if(p.epuise)a.textContent=t("Demander la disponibilité");
   a.onclick=()=>{compter("devis",p);if(accueil)choisir(p.nom,p.cat)};
