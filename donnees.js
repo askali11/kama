@@ -105,6 +105,7 @@ const DONNEES = {
    "texte": "Richbond et Simmons",
    "photo": "matelas-3",
    "realisation": false,
+   "fiche": true,
    "nom_ar": "مراتب",
    "texte_ar": "Richbond و Simmons"
   },
@@ -143,14 +144,36 @@ const DONNEES = {
    "promo": false,
    "prov": false,
    "vedette": false,
-   "nouveau": true
+   "nouveau": true,
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": null
+    },
+    {
+     "t": "140x190",
+     "p": null
+    },
+    {
+     "t": "160x190",
+     "p": null
+    },
+    {
+     "t": "160x200",
+     "p": null
+    },
+    {
+     "t": "180x200",
+     "p": null
+    }
+   ]
   },
   {
    "id": "a1",
    "cat": "matelas",
    "nom": "Matelas R Sensorio",
    "marque": "Richbond",
-   "desc": "",
+   "desc": "Un matelas en mousse livré roulé, facile à transporter et à installer.",
    "prix": 1385,
    "unite": "",
    "photo": "provisoire/matelas-surface",
@@ -159,14 +182,43 @@ const DONNEES = {
    "vedette": true,
    "epuise": true,
    "nouveau": true,
-   "nom_ar": "مرتبة R Sensorio"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 1385
+    },
+    {
+     "t": "140x190",
+     "p": 2115
+    },
+    {
+     "t": "160x190",
+     "p": 2350
+    },
+    {
+     "t": "90x200",
+     "p": 1458
+    },
+    {
+     "t": "160x200",
+     "p": 2454
+    }
+   ],
+   "techno": "100 % mousse, livré roulé",
+   "confort": "Mi-ferme",
+   "hauteur": "26 cm",
+   "garantie": "7 ans",
+   "nom_ar": "مرتبة R Sensorio",
+   "desc_ar": "مرتبة من الإسفنج ملفوفة، سهلة النقل والتركيب.",
+   "techno_ar": "إسفنج 100%، ملفوف",
+   "confort_ar": "متوسط الصلابة"
   },
   {
    "id": "a2",
    "cat": "matelas",
    "nom": "Matelas R Nascenzo",
    "marque": "Richbond",
-   "desc": "",
+   "desc": "Un matelas en mousse de 30 cm d'épaisseur, livré roulé.",
    "prix": 1648,
    "unite": "",
    "photo": "provisoire/matelas-matelasse",
@@ -174,70 +226,259 @@ const DONNEES = {
    "prov": true,
    "vedette": false,
    "best": true,
-   "nom_ar": "مرتبة R Nascenzo"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 1648
+    },
+    {
+     "t": "140x190",
+     "p": 2375
+    },
+    {
+     "t": "160x190",
+     "p": 2603
+    },
+    {
+     "t": "160x200",
+     "p": 2702
+    }
+   ],
+   "techno": "100 % mousse, livré roulé",
+   "confort": "Équilibré",
+   "hauteur": "30 cm",
+   "garantie": "8 ans",
+   "nom_ar": "مرتبة R Nascenzo",
+   "desc_ar": "مرتبة من الإسفنج بسمك 30 سم، ملفوفة.",
+   "techno_ar": "إسفنج 100%، ملفوف",
+   "confort_ar": "متوازن"
   },
   {
    "id": "a3",
    "cat": "matelas",
    "nom": "Matelas R Zen",
    "marque": "Richbond",
-   "desc": "",
+   "desc": "Un matelas à ressorts, pour ceux qui aiment dormir sur un couchage ferme.",
    "prix": 2265,
    "unite": "",
    "photo": "matelas-2",
    "promo": false,
    "prov": false,
    "vedette": true,
-   "nom_ar": "مرتبة R Zen"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 2265
+    },
+    {
+     "t": "100x190",
+     "p": 2743
+    },
+    {
+     "t": "140x190",
+     "p": 2894
+    },
+    {
+     "t": "160x190",
+     "p": 3547
+    },
+    {
+     "t": "90x200",
+     "p": 2570
+    },
+    {
+     "t": "100x200",
+     "p": 2570
+    },
+    {
+     "t": "140x200",
+     "p": 3389
+    },
+    {
+     "t": "160x200",
+     "p": 3946
+    },
+    {
+     "t": "180x200",
+     "p": 4754
+    },
+    {
+     "t": "200x200",
+     "p": 6125
+    }
+   ],
+   "techno": "Ressorts biconiques",
+   "confort": "Ferme",
+   "hauteur": "28 cm",
+   "garantie": "7 ans",
+   "nom_ar": "مرتبة R Zen",
+   "desc_ar": "مرتبة بالنوابض لمن يفضل النوم على سطح صلب.",
+   "techno_ar": "نوابض مخروطية مزدوجة",
+   "confort_ar": "صلب"
   },
   {
    "id": "a4",
    "cat": "matelas",
    "nom": "Matelas R Celia",
    "marque": "Richbond",
-   "desc": "",
+   "desc": "Un matelas en mousse haute résilience, ni trop ferme ni trop souple.",
    "prix": 2265,
    "unite": "",
    "photo": "matelas-4",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة R Celia"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 2265
+    },
+    {
+     "t": "140x190",
+     "p": 2894
+    },
+    {
+     "t": "160x190",
+     "p": 3547
+    },
+    {
+     "t": "140x200",
+     "p": 3389
+    },
+    {
+     "t": "160x200",
+     "p": 3946
+    },
+    {
+     "t": "180x200",
+     "p": 4754
+    }
+   ],
+   "techno": "Mousse haute résilience (HR)",
+   "confort": "Équilibré",
+   "hauteur": "29 cm",
+   "garantie": "10 ans",
+   "nom_ar": "مرتبة R Celia",
+   "desc_ar": "مرتبة من الإسفنج عالي المرونة، ليست صلبة جداً ولا لينة جداً.",
+   "techno_ar": "إسفنج عالي المرونة (HR)",
+   "confort_ar": "متوازن"
   },
   {
    "id": "a5",
    "cat": "matelas",
    "nom": "Matelas R Ergonomique",
    "marque": "Richbond",
-   "desc": "",
-   "prix": 2737,
+   "desc": "Deux faces au choix : une ferme et une mi-ferme, avec surmatelas intégré.",
+   "prix": 2761,
    "unite": "",
    "photo": "provisoire/matelas-bord",
    "promo": false,
    "prov": true,
    "vedette": true,
-   "nom_ar": "مرتبة R Ergonomique"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 2761
+    },
+    {
+     "t": "140x190",
+     "p": 3212
+    },
+    {
+     "t": "160x190",
+     "p": 4152
+    },
+    {
+     "t": "90x200",
+     "p": 2971
+    },
+    {
+     "t": "160x200",
+     "p": 4581
+    },
+    {
+     "t": "180x200",
+     "p": 5577
+    },
+    {
+     "t": "200x200",
+     "p": 6706
+    }
+   ],
+   "techno": "Ressorts biconiques et surmatelas",
+   "confort": "Double face : ferme ou mi-ferme",
+   "hauteur": "33 cm",
+   "garantie": "9 ans",
+   "nom_ar": "مرتبة R Ergonomique",
+   "desc_ar": "وجهان للاختيار: صلب ومتوسط الصلابة، مع طبقة علوية مدمجة.",
+   "techno_ar": "نوابض مخروطية مزدوجة مع طبقة إضافية",
+   "confort_ar": "وجهان: صلب أو متوسط الصلابة"
   },
   {
    "id": "a6",
    "cat": "matelas",
    "nom": "Matelas R Médical Extra Ferme",
    "marque": "Richbond",
-   "desc": "",
+   "desc": "Pour ceux qui préfèrent un couchage très ferme.",
    "prix": 3234,
    "unite": "",
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة R Médical صلبة جداً"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 3234
+    },
+    {
+     "t": "100x190",
+     "p": 3570
+    },
+    {
+     "t": "140x190",
+     "p": 4010
+    },
+    {
+     "t": "160x190",
+     "p": 4720
+    },
+    {
+     "t": "90x200",
+     "p": 3370
+    },
+    {
+     "t": "100x200",
+     "p": 3710
+    },
+    {
+     "t": "140x200",
+     "p": 4650
+    },
+    {
+     "t": "160x200",
+     "p": 5140
+    },
+    {
+     "t": "180x200",
+     "p": 6270
+    },
+    {
+     "t": "200x200",
+     "p": 7020
+    }
+   ],
+   "confort": "Extra ferme",
+   "nom_ar": "مرتبة R Médical صلبة جداً",
+   "desc_ar": "لمن يفضل النوم على سطح صلب جداً.",
+   "confort_ar": "صلب جداً"
   },
   {
    "id": "a7",
    "cat": "matelas",
    "nom": "Matelas R Médical Ferme",
    "marque": "Richbond",
-   "desc": "",
+   "desc": "Pour ceux qui préfèrent un couchage ferme.",
    "prix": 1059,
    "unite": "",
    "photo": "provisoire/matelas-surface",
@@ -246,35 +487,167 @@ const DONNEES = {
    "vedette": false,
    "ancien": 3530,
    "flash": true,
-   "nom_ar": "مرتبة R Médical صلبة"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 3530
+    },
+    {
+     "t": "100x190",
+     "p": 3900
+    },
+    {
+     "t": "140x190",
+     "p": 4380
+    },
+    {
+     "t": "160x190",
+     "p": 5150
+    },
+    {
+     "t": "90x200",
+     "p": 3680
+    },
+    {
+     "t": "100x200",
+     "p": 4050
+    },
+    {
+     "t": "140x200",
+     "p": 5070
+    },
+    {
+     "t": "160x200",
+     "p": 5610
+    },
+    {
+     "t": "180x200",
+     "p": 6850
+    },
+    {
+     "t": "200x200",
+     "p": 7660
+    }
+   ],
+   "remise": 70,
+   "confort": "Ferme",
+   "nom_ar": "مرتبة R Médical صلبة",
+   "desc_ar": "لمن يفضل النوم على سطح صلب.",
+   "confort_ar": "صلب"
   },
   {
    "id": "a8",
    "cat": "matelas",
    "nom": "Matelas R Équilibre",
    "marque": "Richbond",
-   "desc": "",
-   "prix": 3530,
+   "desc": "Un matelas épais, moelleux au toucher et ferme en profondeur.",
+   "prix": 3554,
    "unite": "",
    "photo": "provisoire/matelas-bord",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة R Équilibre"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 3554
+    },
+    {
+     "t": "100x190",
+     "p": 3924
+    },
+    {
+     "t": "140x190",
+     "p": 4409
+    },
+    {
+     "t": "160x190",
+     "p": 5182
+    },
+    {
+     "t": "90x200",
+     "p": 3706
+    },
+    {
+     "t": "100x200",
+     "p": 4082
+    },
+    {
+     "t": "140x200",
+     "p": 5106
+    },
+    {
+     "t": "160x200",
+     "p": 5649
+    },
+    {
+     "t": "180x200",
+     "p": 6892
+    },
+    {
+     "t": "200x200",
+     "p": 7710
+    }
+   ],
+   "techno": "Ressorts biconiques et surmatelas",
+   "confort": "Mi-ferme",
+   "hauteur": "35 cm",
+   "garantie": "11 ans",
+   "nom_ar": "مرتبة R Équilibre",
+   "desc_ar": "مرتبة سميكة، ناعمة الملمس وصلبة في العمق.",
+   "techno_ar": "نوابض مخروطية مزدوجة مع طبقة إضافية",
+   "confort_ar": "متوسط الصلابة"
   },
   {
    "id": "a9",
    "cat": "matelas",
    "nom": "Matelas R Prestige",
    "marque": "Richbond",
-   "desc": "",
-   "prix": 4348,
+   "desc": "Des ressorts ensachés : à deux, on sent moins les mouvements de l'autre.",
+   "prix": 4372,
    "unite": "",
    "photo": "matelas-4",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة R Prestige"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 4372
+    },
+    {
+     "t": "140x190",
+     "p": 5274
+    },
+    {
+     "t": "90x200",
+     "p": 4462
+    },
+    {
+     "t": "140x200",
+     "p": 5589
+    },
+    {
+     "t": "160x200",
+     "p": 6759
+    },
+    {
+     "t": "180x200",
+     "p": 8247
+    },
+    {
+     "t": "200x200",
+     "p": 9257
+    }
+   ],
+   "techno": "Ressorts ensachés, surmatelas intégré",
+   "confort": "Mi-ferme",
+   "hauteur": "33 cm",
+   "garantie": "12 ans",
+   "nom_ar": "مرتبة R Prestige",
+   "desc_ar": "نوابض مستقلة: عند النوم مع شخص آخر، تقل الحركة المحسوسة.",
+   "techno_ar": "نوابض مستقلة مع طبقة علوية مدمجة",
+   "confort_ar": "متوسط الصلابة"
   },
   {
    "id": "a10",
@@ -288,6 +661,36 @@ const DONNEES = {
    "promo": false,
    "prov": true,
    "vedette": false,
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 4348
+    },
+    {
+     "t": "140x190",
+     "p": 5250
+    },
+    {
+     "t": "90x200",
+     "p": 4440
+    },
+    {
+     "t": "140x200",
+     "p": 5560
+    },
+    {
+     "t": "160x200",
+     "p": 6720
+    },
+    {
+     "t": "180x200",
+     "p": 8200
+    },
+    {
+     "t": "200x200",
+     "p": 9210
+    }
+   ],
    "nom_ar": "مرتبة R Confortech"
   },
   {
@@ -295,100 +698,398 @@ const DONNEES = {
    "cat": "matelas",
    "nom": "Matelas R Luxe",
    "marque": "Richbond",
-   "desc": "",
-   "prix": 4640,
+   "desc": "Un matelas moelleux qui associe ressorts ensachés et mousse à mémoire de forme.",
+   "prix": 4664,
    "unite": "",
    "photo": "provisoire/matelas-surface",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة R Luxe"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 4664
+    },
+    {
+     "t": "140x190",
+     "p": 5568
+    },
+    {
+     "t": "160x190",
+     "p": 6706
+    },
+    {
+     "t": "140x200",
+     "p": 6149
+    },
+    {
+     "t": "160x200",
+     "p": 7374
+    },
+    {
+     "t": "180x200",
+     "p": 8844
+    },
+    {
+     "t": "200x200",
+     "p": 10608
+    }
+   ],
+   "techno": "Ressorts ensachés et mousse à mémoire de forme",
+   "confort": "Moelleux",
+   "hauteur": "30 cm",
+   "garantie": "15 ans",
+   "nom_ar": "مرتبة R Luxe",
+   "desc_ar": "مرتبة ناعمة تجمع بين النوابض المستقلة وإسفنج الذاكرة.",
+   "techno_ar": "نوابض مستقلة وإسفنج الذاكرة",
+   "confort_ar": "ناعم"
   },
   {
    "id": "a12",
    "cat": "matelas",
    "nom": "Matelas roulé S Mousse",
    "marque": "Simmons",
-   "desc": "",
+   "desc": "Un matelas en mousse livré roulé, avec un tissu en coton.",
    "prix": 2900,
    "unite": "",
    "photo": "provisoire/matelas-matelasse",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة ملفوفة S Mousse بالإسفنج"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 2900
+    },
+    {
+     "t": "140x190",
+     "p": 3500
+    },
+    {
+     "t": "160x190",
+     "p": 4200
+    },
+    {
+     "t": "160x200",
+     "p": 4600
+    }
+   ],
+   "techno": "Mousse haute résilience, livré roulé",
+   "hauteur": "26 cm",
+   "garantie": "8 ans",
+   "nom_ar": "مرتبة ملفوفة S Mousse بالإسفنج",
+   "desc_ar": "مرتبة من الإسفنج ملفوفة، بغلاف من القطن.",
+   "techno_ar": "إسفنج عالي المرونة، ملفوف"
   },
   {
    "id": "a13",
    "cat": "matelas",
    "nom": "Matelas roulé S Ressorts",
    "marque": "Simmons",
-   "desc": "",
+   "desc": "Un matelas à ressorts ensachés livré roulé, avec un tissu en coton.",
    "prix": 3300,
    "unite": "",
    "photo": "provisoire/matelas-bord",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة ملفوفة S Ressorts بالنوابض"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 3300
+    },
+    {
+     "t": "140x190",
+     "p": 4000
+    },
+    {
+     "t": "160x190",
+     "p": 4800
+    },
+    {
+     "t": "160x200",
+     "p": 5300
+    }
+   ],
+   "techno": "Ressorts ensachés et mousse, livré roulé",
+   "confort": "Mi-ferme",
+   "hauteur": "26 cm",
+   "garantie": "8 ans",
+   "nom_ar": "مرتبة ملفوفة S Ressorts بالنوابض",
+   "desc_ar": "مرتبة بنوابض مستقلة، ملفوفة، بغلاف من القطن.",
+   "techno_ar": "نوابض مستقلة وإسفنج، ملفوف",
+   "confort_ar": "متوسط الصلابة"
   },
   {
    "id": "a14",
    "cat": "matelas",
    "nom": "Softyrest Latex",
    "marque": "Simmons",
-   "desc": "",
+   "desc": "Du latex naturel et de la mousse haute résilience, pour un couchage ferme.",
    "prix": 3968,
    "unite": "",
    "photo": "matelas-1",
    "promo": false,
    "prov": true,
    "vedette": true,
-   "nom_ar": "مرتبة Softyrest Latex"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 3968
+    },
+    {
+     "t": "100x190",
+     "p": 4610
+    },
+    {
+     "t": "140x190",
+     "p": 5669
+    },
+    {
+     "t": "160x190",
+     "p": 6236
+    },
+    {
+     "t": "90x200",
+     "p": 4391
+    },
+    {
+     "t": "100x200",
+     "p": 4610
+    },
+    {
+     "t": "120x200",
+     "p": 5152
+    },
+    {
+     "t": "140x200",
+     "p": 5782
+    },
+    {
+     "t": "160x200",
+     "p": 6236
+    },
+    {
+     "t": "180x200",
+     "p": 7937
+    },
+    {
+     "t": "200x200",
+     "p": 9480
+    }
+   ],
+   "techno": "Latex naturel et mousse HR",
+   "confort": "Ferme",
+   "hauteur": "23 cm",
+   "garantie": "12 ans",
+   "nom_ar": "مرتبة Softyrest Latex",
+   "desc_ar": "لاتكس طبيعي وإسفنج عالي المرونة لنوم على سطح صلب.",
+   "techno_ar": "لاتكس طبيعي وإسفنج HR",
+   "confort_ar": "صلب"
   },
   {
    "id": "a15",
    "cat": "matelas",
    "nom": "Dorsopedic Genius Série 15 Plus",
    "marque": "Simmons",
-   "desc": "",
+   "desc": "Un matelas ferme avec 3 zones de soutien et un surmatelas.",
    "prix": 1777,
    "unite": "",
    "photo": "matelas-3",
    "promo": true,
    "prov": true,
    "vedette": true,
-   "ancien": 8888,
+   "ancien": 4095,
    "flash": true,
-   "nom_ar": "مرتبة Dorsopedic Genius Série 15 Plus"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 4095
+    },
+    {
+     "t": "100x190",
+     "p": 4388
+    },
+    {
+     "t": "140x190",
+     "p": 5483
+    },
+    {
+     "t": "160x190",
+     "p": 6553
+    },
+    {
+     "t": "90x200",
+     "p": 4248
+    },
+    {
+     "t": "100x200",
+     "p": 4509
+    },
+    {
+     "t": "120x200",
+     "p": 5000
+    },
+    {
+     "t": "140x200",
+     "p": 5827
+    },
+    {
+     "t": "160x200",
+     "p": 7128
+    },
+    {
+     "t": "180x200",
+     "p": 8646
+    },
+    {
+     "t": "200x200",
+     "p": 9809
+    }
+   ],
+   "remise": 56.6056,
+   "techno": "Soutien 3 zones et surmatelas",
+   "confort": "Ferme",
+   "hauteur": "30 cm",
+   "garantie": "12 ans",
+   "nom_ar": "مرتبة Dorsopedic Genius Série 15 Plus",
+   "desc_ar": "مرتبة صلبة مع 3 مناطق دعم وطبقة علوية.",
+   "techno_ar": "دعم في 3 مناطق مع طبقة إضافية",
+   "confort_ar": "صلب"
   },
   {
    "id": "a16",
    "cat": "matelas",
    "nom": "Softyrest Visco",
    "marque": "Simmons",
-   "desc": "",
+   "desc": "Un accueil moelleux grâce à la mousse viscogel, avec un soutien ferme en dessous.",
    "prix": 4643,
    "unite": "",
    "photo": "matelas-1",
    "promo": false,
    "prov": true,
    "vedette": false,
-   "nom_ar": "مرتبة Softyrest Visco"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 4643
+    },
+    {
+     "t": "100x190",
+     "p": 5395
+    },
+    {
+     "t": "140x190",
+     "p": 6695
+    },
+    {
+     "t": "160x190",
+     "p": 7343
+    },
+    {
+     "t": "90x200",
+     "p": 5138
+    },
+    {
+     "t": "100x200",
+     "p": 5395
+    },
+    {
+     "t": "120x200",
+     "p": 6029
+    },
+    {
+     "t": "140x200",
+     "p": 6829
+    },
+    {
+     "t": "160x200",
+     "p": 7343
+    },
+    {
+     "t": "180x200",
+     "p": 8639
+    },
+    {
+     "t": "200x200",
+     "p": 10318
+    }
+   ],
+   "techno": "Mousse viscogel et mousse HR",
+   "confort": "Moelleux",
+   "hauteur": "26 cm",
+   "garantie": "15 ans",
+   "nom_ar": "مرتبة Softyrest Visco",
+   "desc_ar": "ملمس ناعم بفضل إسفنج الفيسكوجيل مع دعم صلب في الأسفل.",
+   "techno_ar": "إسفنج فيسكوجيل وإسفنج HR",
+   "confort_ar": "ناعم"
   },
   {
    "id": "a17",
    "cat": "matelas",
    "nom": "Dorsopedic Genius Série 15 Ultra",
    "marque": "Simmons",
-   "desc": "",
+   "desc": "Un matelas épais, mi-ferme au toucher, avec surmatelas.",
    "prix": 4915,
    "unite": "",
    "photo": "matelas-3",
    "promo": false,
    "prov": true,
    "vedette": true,
-   "nom_ar": "مرتبة Dorsopedic Genius Série 15 Ultra"
+   "tailles": [
+    {
+     "t": "90x190",
+     "p": 4915
+    },
+    {
+     "t": "100x190",
+     "p": 5266
+    },
+    {
+     "t": "140x190",
+     "p": 6580
+    },
+    {
+     "t": "160x190",
+     "p": 7864
+    },
+    {
+     "t": "90x200",
+     "p": 5098
+    },
+    {
+     "t": "100x200",
+     "p": 5410
+    },
+    {
+     "t": "120x200",
+     "p": 6150
+    },
+    {
+     "t": "140x200",
+     "p": 6992
+    },
+    {
+     "t": "160x200",
+     "p": 8553
+    },
+    {
+     "t": "180x200",
+     "p": 10376
+    },
+    {
+     "t": "200x200",
+     "p": 11771
+    }
+   ],
+   "techno": "Ressorts et mousse, surmatelas épais",
+   "confort": "Mi-ferme",
+   "hauteur": "34 cm",
+   "garantie": "15 ans",
+   "nom_ar": "مرتبة Dorsopedic Genius Série 15 Ultra",
+   "desc_ar": "مرتبة سميكة، متوسطة الصلابة، مع طبقة علوية.",
+   "techno_ar": "نوابض وإسفنج مع طبقة علوية سميكة",
+   "confort_ar": "متوسط الصلابة"
   },
   {
    "id": "a18",

@@ -8,9 +8,12 @@ const ar=document.documentElement.lang=="ar",t=s=>ar&&AR[s]||s;
 const D=structuredClone(DONNEES),BRUT=DONNEES.contact,K=D.contact;
 // ventes flash : après la date de fin, l'ancien prix revient tout seul
 const FIN=Date.parse(D.flash?.fin||"")||0,FLASH=FIN>Date.now();
-D.articles.forEach(a=>{if(a.flash&&!FLASH){if(a.ancien)a.prix=a.ancien;a.promo=a.flash=false;delete a.ancien}});
+D.articles.forEach(a=>{if(a.flash&&!FLASH){if(a.ancien)a.prix=a.ancien;a.promo=a.flash=false;delete a.ancien;delete a.remise}});
+// tailles : prix normaux ; la remise en % s'applique à toutes, et « à partir de » est le plus petit prix
+const reduit=(p,r)=>p*(100-r)/100<100?Math.round(p*(100-r))/100:Math.floor(p*(100-r)/100+1e-6);
+D.articles.forEach(a=>{if(!a.tailles?.length)return;const l=a.tailles.map(x=>x.p).filter(p=>p!=null),m=l.length?Math.min(...l):null;a.unite="";if(m!=null&&a.promo&&a.remise>0){a.ancien=m;a.prix=reduit(m,a.remise)}else{a.prix=m;delete a.ancien;delete a.remise}});
 D.articles.forEach(a=>{a.nomFr=a.nom;a.tout=[a.nom,a.nom_ar,a.desc,a.desc_ar,a.marque].join(" ")});
-if(ar){const tr=(o,...k)=>k.forEach(c=>{if(o[c+"_ar"]?.length)o[c]=o[c+"_ar"]});D.articles.forEach(a=>tr(a,"nom","desc"));D.rubriques.forEach(a=>tr(a,"nom","texte"));D.accueil.forEach(a=>tr(a,"titre","texte","bouton"));tr(D,"note","bandeau");tr(K,"adresse");
+if(ar){const tr=(o,...k)=>k.forEach(c=>{if(o[c+"_ar"]?.length)o[c]=o[c+"_ar"]});D.articles.forEach(a=>{tr(a,"nom","desc","techno","confort");for(const k of["hauteur","garantie"])if(a[k])a[k]=a[k].replace(/\bcm\b/i,"سم").replace(/(\d+)\s*ans?\b/i,(m,n)=>n+(n>10?" سنة":" سنوات"))});D.rubriques.forEach(a=>tr(a,"nom","texte"));D.accueil.forEach(a=>tr(a,"titre","texte","bouton"));tr(D,"note","bandeau");tr(K,"adresse");
   document.title=t(document.title);const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const s=n.data.trim().replace(/\s+/g," ");if(AR[s])n.data=n.data.replace(n.data.trim(),AR[s])}
   $$("[placeholder],[aria-label],[alt]").forEach(e=>["placeholder","aria-label","alt"].forEach(k=>{const s=e.getAttribute(k);if(AR[s])e.setAttribute(k,AR[s])}))}
 const WHATSAPP=intl(K.whatsapp).slice(1),INSTAGRAM=K.instagram?"https://www.instagram.com/"+encodeURIComponent(K.instagram):"";
@@ -22,7 +25,7 @@ const mini=p=>"photos/mini/"+p.split("/").pop()+(p.startsWith("ajouts/")?".jpg":
 const dh=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0})+" "+t("DH");
 const prixTexte=p=>p.prix==null?t("Prix sur devis"):t("À partir de")+" "+dh(p.prix)+(p.unite?" "+p.unite:"");
 const enPromo=p=>p.promo&&p.prix!=null&&p.ancien>p.prix;
-const baisse=p=>Math.max(1,Math.floor(100-p.prix/p.ancien*100+1e-9)),moins=n=>ar?n+"%":"-"+n+" %";
+const baisse=p=>p.remise?Math.max(1,Math.floor(p.remise+1e-9)):Math.max(1,Math.floor(100-p.prix/p.ancien*100+1e-9)),moins=n=>ar?n+"%":"-"+n+" %";
 const barre=p=>el("s",{ariaLabel:t("Ancien prix")+" : "+dh(p.ancien),textContent:dh(p.ancien)});
 // statistiques GoatCounter, sans cookies : actives seulement si un code est réglé dans admin/
 const attente=[];
@@ -31,14 +34,17 @@ if(/^[a-z0-9-]+$/.test(D.stats||"")){window.goatcounter={path:location.pathname}
 const accueil=!!$("#devis"), wa=/^\d{10,15}$/.test(WHATSAPP);
 const lienWA=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 
+// les articles d'une rubrique « avec page produit », ou avec des tailles, s'ouvrent sur produit.html
+const aPage=p=>!!(p.tailles?.length||D.rubriques.find(r=>r.id==p.cat)?.fiche),page=p=>"produit.html?id="+encodeURIComponent(p.id);
 // la première photo est la principale ; « photos » contient les autres vues du même article
 const vues=p=>[p.photo,...(p.photos||[])];
 /* cartes produits */
 function carte(p){
   const c=document.createElement("article");c.className="carte rv";
   c.innerHTML=`<button class="photo" type="button"><img loading="lazy" width="400" height="400"></button><div class="txt"><small></small><h3></h3><p class="desc"></p><p class="prix"></p><a>${t("Demander un devis")}</a></div>`;
+  if(aPage(p)){const l=el("a",{className:"photo page",href:page(p)});l.append(...$(".photo",c).childNodes);$(".photo",c).replaceWith(l)}
   const i=$("img",c);i.src=mini(p.photo);i.alt=p.nom;
-  $(".photo",c).setAttribute("aria-label",t("Agrandir la photo")+" : "+p.nom);
+  $(".photo",c).setAttribute("aria-label",t(aPage(p)?"Voir la fiche":"Agrandir la photo")+" : "+p.nom);
   $("small",c).textContent=p.marque||CATEGORIES[p.cat];$("h3",c).textContent=p.nom;$("h3",c).dir="auto";$(".desc",c).dir="auto";p.desc?$(".desc",c).textContent=p.desc:$(".desc",c).remove();
   const x=$(".prix",c);
   if(p.prix==null)x.innerHTML="<b>"+t("Sur devis")+"</b>";
@@ -47,16 +53,18 @@ function carte(p){
   if(p.prov)e(t("Photo provisoire"),"");else if(p.nouveau)e(t("Nouveau"),"neuf");if(p.epuise){e(t("Épuisé"),"epuise");c.classList.add("fini")}else if(p.promo)e(enPromo(p)?t(p.flash?"Vente flash":"Promo")+" "+moins(baisse(p)):t("Promo"),"promo");
   if(p.photos?.length)e(vues(p).length+" "+t("photos"),"nbp");
   const a=$("a",c);a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
+  if(aPage(p)){a.textContent=t(p.tailles?.length?"Voir les tailles et les prix":"Voir la fiche");a.href=page(p);return c}
   if(p.epuise)a.textContent=t("Demander la disponibilité");
   a.onclick=()=>{compter("devis",p);if(accueil)choisir(p.nom,p.cat)};
   return c;
 }
-function remplir(zone,liste){zone.replaceChildren(...liste.map(p=>{const c=carte(p);$(".photo",c).onclick=()=>ouvrir(liste,liste.indexOf(p));return c}));reveler(zone)}
+function remplir(zone,liste){zone.replaceChildren(...liste.map(p=>{const c=carte(p);if(!aPage(p))$(".photo",c).onclick=()=>{const l=liste.filter(x=>!aPage(x));ouvrir(l,l.indexOf(p))};return c}));reveler(zone)}
 
 /* apparition au défilement */
 const io="IntersectionObserver"in window&&!calme?new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vu");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
 function reveler(r=document){$$(".rv:not(.vu)",r).forEach(e=>io?io.observe(e):e.classList.add("vu"))}
 
+const partager=async(p,b)=>{const url=new URL(aPage(p)?page(p):"tarifs.html?article="+p.id,location.href).href;try{if(navigator.share)await navigator.share({title:p.nom,text:p.nom+", "+prixTexte(p),url});else{await navigator.clipboard.writeText(url);b.textContent=t("Lien copié")}}catch{}};
 /* photo agrandie : flèches, glissement, pincement, double appui */
 const z=document.createElement("dialog");z.id="zoom";z.setAttribute("aria-label",t("Photo agrandie"));
 z.innerHTML=`<div class="vue"><img alt=""></div><div class="vues" role="group" aria-label="${t("Photos de cet article")}"></div><button class="x" type="button" aria-label="${t("Fermer")}">✕</button><button class="g" type="button" aria-label="${t("Photo précédente")}">‹</button><button class="d" type="button" aria-label="${t("Photo suivante")}">›</button><p><span></span><small></small><b></b><i class="act"><button class="pt" type="button">Partager</button><a class="pt" href="#devis"></a></i></p>`;
@@ -70,8 +78,8 @@ function montrer(i){n=(i+L.length)%L.length;k=1;x=y=0;poser();const{p,f,j}=L[n],
   $("span",z).textContent=p.nom+(p.prov?` (${t("photo provisoire")})`:"");$("small",z).textContent=p.desc||"";$("b",z).replaceChildren(prixTexte(p),...(enPromo(p)?[" ",barre(p)]:[]),p.epuise?` (${t("épuisé")})`:"");
   const a=$("a.pt",z),s=$("button.pt",z);a.textContent=t(p.epuise?"Demander la disponibilité":"Demander un devis");a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
   a.onclick=e=>{compter("devis",p);if(accueil){e.preventDefault();choisir(p.nom,p.cat);z.close();setTimeout(()=>$("#devis").scrollIntoView(),80)}};
-  s.textContent=t("Partager");s.onclick=async()=>{const url=new URL("tarifs.html?article="+p.id,location.href).href;try{if(navigator.share)await navigator.share({title:p.nom,text:p.nom+", "+prixTexte(p),url});else{await navigator.clipboard.writeText(url);s.textContent=t("Lien copié")}}catch{}};if(compte!=p){compte=p;compter("vu",p)}}
-function ouvrir(l,i){L=l.flatMap(p=>vues(p).map((f,j)=>({p,f,j})));compte=null;z.showModal();montrer(L.findIndex(v=>v.p==l[i]));document.documentElement.style.overflow="hidden";try{history.pushState({zoom:1},"")}catch{}}
+  s.textContent=t("Partager");s.onclick=()=>partager(p,s);if(compte!=p){compte=p;compter("vu",p)}}
+function ouvrir(l,i,vue=0){L=l.flatMap(p=>vues(p).map((f,j)=>({p,f,j})));compte=null;z.showModal();montrer(L.findIndex(v=>v.p==l[i]&&v.j==vue));document.documentElement.style.overflow="hidden";try{history.pushState({zoom:1},"")}catch{}}
 z.addEventListener("close",()=>{document.documentElement.style.overflow="";doigts.clear();if(history.state?.zoom)history.back()});
 addEventListener("popstate",()=>{if(z.open)z.close()}); // le bouton Retour du téléphone ferme la photo
 $(".x",z).onclick=()=>z.close();$(".g",z).onclick=()=>montrer(n-1);$(".d",z).onclick=()=>montrer(n+1);
@@ -126,6 +134,8 @@ const b=$("#contact");b.href=wa?lienWA(t("Bonjour, je voudrais un renseignement.
 const logo=n=>{const i=document.createElement("i");i.className="ic fa-"+(n=="phone"?"solid":"brands")+" fa-"+n;i.setAttribute("aria-hidden",true);return i};b.prepend(logo(wa?"whatsapp":INSTAGRAM?"instagram":"phone"));
 if(wa)$$("[data-wa]").forEach(e=>{const a=document.createElement("a");a.href=b.href;a.target="_blank";a.rel="noopener";a.append(logo("whatsapp"),t("Écrire sur WhatsApp"));e.replaceChildren(a)});
 
+if($("#fiche"))b.hidden=true;
+
 /* carrousel d'accueil */
 const s=$(".slides");
 if(s){
@@ -172,14 +182,57 @@ if(cat){
   tri.onchange=maj;const lire=()=>act(CATEGORIES[location.hash.slice(1)]||speciales.some(x=>x.id==location.hash.slice(1))?location.hash.slice(1):"tout");addEventListener("hashchange",lire);lire();
   qi.oninput=chercher;qi.form.onsubmit=e=>{e.preventDefault();qi.blur()};const dem=new URLSearchParams(location.search).get("q");if(dem){qi.value=dem;chercher()}
   // lien partagé vers un article : tarifs.html?article=ID
-  const voulu=ART.find(a=>a.id==new URLSearchParams(location.search).get("article"));if(voulu){act(voulu.cat);const l=ART.filter(a=>a.cat==voulu.cat);setTimeout(()=>ouvrir(l,l.indexOf(voulu)),0)}
+  const voulu=ART.find(a=>a.id==new URLSearchParams(location.search).get("article"));if(voulu&&aPage(voulu))location.replace(page(voulu));else if(voulu){act(voulu.cat);const l=ART.filter(a=>a.cat==voulu.cat);setTimeout(()=>ouvrir(l,l.indexOf(voulu)),0)}
+}
+
+/* page produit : photos, fiche technique, tailles et prix, commande par WhatsApp */
+const tailleTxt=x=>/^\d+x\d+$/.test(x)?x+" "+(ar?"سم":"cm"):x;
+const fiche=$("#fiche");
+if(fiche){
+  const p=ART.find(a=>a.id==new URLSearchParams(location.search).get("id"));
+  if(!p)fiche.replaceChildren(el("div",{className:"vide"},el("h1",{textContent:t("Cet article n'est plus disponible.")}),el("a",{className:"btn",href:"tarifs.html",textContent:t("Voir tous les prix")})));
+  else{
+    document.title=p.nom+" | Kamaino Ameublement";
+    const V=vues(p);let vue=0,tl=p.tailles?.length?p.tailles.find(x=>x.p!=null)||p.tailles[0]:null,nb=1;
+    const prixDe=x=>x?x.p==null?null:enPromo(p)?reduit(x.p,p.remise):x.p:p.prix,ancienDe=x=>enPromo(p)?x?x.p:p.ancien:null;
+    const im=el("img",{alt:p.nom}),gr=el("button",{type:"button",className:"photo",onclick:()=>ouvrir([p],0,vue)},im);gr.setAttribute("aria-label",t("Agrandir la photo")+" : "+p.nom);
+    const eti=(x,k)=>gr.append(el("span",{className:"eti "+k,textContent:x}));
+    if(p.prov)eti(t("Photo provisoire"),"");else if(p.nouveau)eti(t("Nouveau"),"neuf");
+    if(p.epuise)eti(t("Épuisé"),"epuise");else if(p.promo)eti(enPromo(p)?t(p.flash?"Vente flash":"Promo")+" "+moins(baisse(p)):t("Promo"),"promo");
+    const vg=el("div",{className:"vignettes"},...(V.length>1?V:[]).map((f,i)=>{const b=el("button",{type:"button",onclick:()=>voir(i)},el("img",{src:mini(f),alt:""}));b.setAttribute("aria-label",t("Image")+" "+(i+1));return b}));
+    const voir=i=>{vue=(i+V.length)%V.length;im.src=grande(V[vue]);[...vg.children].forEach((b,j)=>b.setAttribute("aria-current",j==vue))};voir(0);
+    // glisser le doigt sur la photo pour passer à la suivante
+    let x0=null,gl=false;gr.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;gl=false},{passive:true});gr.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-x0;if(V.length>1&&Math.abs(d)>50){gl=true;voir(vue+(d<0?1:-1))}});gr.addEventListener("click",e=>{if(gl){gl=false;e.stopImmediatePropagation()}},true);
+    const caract=[["Technologie",p.techno],["Confort",p.confort],["Hauteur",p.hauteur],["Garantie",p.garantie]].filter(x=>x[1]);
+    const px=el("p",{className:"prix"}),cmd=el("a",{className:"btn grand",target:"_blank",rel:"noopener"}),dv=el("a",{className:"btn clair"}),q=el("output",{textContent:"1"});
+    const rc=RUB.find(c=>c.id==p.cat),maj=()=>{
+      const n=prixDe(tl),o=ancienDe(tl),nt=tl?tailleTxt(tl.t):"",total=n==null?null:n*nb;
+      px.replaceChildren(...(n==null?[el("b",{textContent:t("Sur devis")})]:[...(tl?[]:[t("À partir de")+" "]),...(o>n?[el("s",{ariaLabel:t("Ancien prix")+" : "+dh(o),textContent:dh(o)})]:[]),el("b",{textContent:dh(n)+(p.unite?" "+p.unite:"")}),...(nb>1?[el("small",{textContent:t("Total")+" : "+dh(total)})]:[])]));
+      q.textContent=nb;const url=new URL(page(p),location.href);url.search="?id="+p.id;
+      cmd.href=lienWA([t(p.epuise?"Bonjour, cet article est-il disponible ?":"Bonjour, je voudrais commander :"),"- "+p.nom+(nt?", "+nt:""),"- "+t("Quantité")+" : "+nb,...(total==null?[]:["- "+t("Prix affiché")+" : "+dh(total)]),url.href].join("\n"));
+      dv.href="index.html?produit="+p.id+(tl?"&taille="+encodeURIComponent(tl.t):"")+"#devis"};
+    const ch=tl?el("fieldset",{className:"tailles"},el("legend",{textContent:t("Choisissez la taille")}),...p.tailles.map(x=>{const r=el("input",{type:"radio",name:"taille",checked:x==tl,onchange:()=>{tl=x;maj()}}),n=prixDe(x);return el("label",{},r,el("span",{},el("b",{dir:"ltr",textContent:tailleTxt(x.t)}),n==null?t("Sur devis"):dh(n)))})):"";
+    const qt=el("div",{className:"qte"},el("span",{textContent:t("Quantité")}),...[["−",-1,"Moins"],["+",1,"Plus"]].map(([s,d,l])=>el("button",{type:"button",textContent:s,ariaLabel:t(l),onclick:()=>{nb=Math.max(1,Math.min(20,nb+d));maj()}})));qt.insertBefore(q,qt.lastChild);
+    cmd.append(...(wa?[logo("whatsapp")]:[]),t(p.epuise?"Demander la disponibilité":"Commander sur WhatsApp"));dv.textContent=t("Demander un devis");
+    cmd.onclick=dv.onclick=()=>compter("devis",p);
+    const part=el("button",{type:"button",className:"lien",textContent:t("Partager")});part.onclick=()=>partager(p,part);
+    const fin=p.flash&&enPromo(p)?el("p",{className:"jusqu",textContent:t("Vente flash jusqu'au")+" "+new Date(FIN).toLocaleString(ar?"ar-MA-u-nu-latn":"fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}):"";
+    fiche.replaceChildren(el("div",{className:"fil",role:"navigation",ariaLabel:t("Vous êtes ici")},el("a",{href:"index.html",textContent:t("Accueil")}),el("span",{textContent:"›",ariaHidden:"true"}),el("a",{href:"tarifs.html#"+p.cat,textContent:rc.nom}),el("span",{textContent:"›",ariaHidden:"true"}),el("span",{textContent:p.nom,dir:"auto"})),
+      el("div",{className:"deux"},el("div",{className:"galerie"},gr,vg),
+      el("div",{className:"infos"},...(p.marque?[el("p",{className:"marque",textContent:p.marque})]:[]),el("h1",{textContent:p.nom,dir:"auto"}),...(p.desc?[el("p",{className:"desc",textContent:p.desc,dir:"auto"})]:[]),
+        ...(caract.length?[el("dl",{},...caract.map(([k,v])=>el("div",{},el("dt",{textContent:t(k)}),el("dd",{textContent:v,dir:"auto"}))))]:[]),
+        ch,px,fin,...(p.epuise?[]:[qt]),el("div",{className:"agir"},...(wa?[cmd]:[]),dv,part),el("p",{className:"petit",textContent:t("Prix à confirmer avec nous avant la commande.")}))));
+    maj();compter("vu",p);
+    const m=ART.filter(a=>a.cat==p.cat&&a!=p&&!a.epuise).sort((a,b)=>Math.abs((a.prix??1e9)-(p.prix??0))-Math.abs((b.prix??1e9)-(p.prix??0))).slice(0,8);
+    if(m.length){$("#proches").hidden=false;remplir($("#proches .rail"),m);$$("#proches [data-pas]").forEach(b=>b.onclick=()=>{const r=$("#proches .rail");r.scrollBy({left:b.dataset.pas*r.clientWidth*(ar?-.8:.8),behavior:"smooth"})})}
+  }
 }
 
 /* devis */
 function choisir(nom,c){if(c)$("#prod").value=CATEGORIES[c];if(!$("#msg").value.includes(nom))$("#msg").value=(nom+". "+$("#msg").value).trim()+" "}
 if(accueil){
   $("#prod").replaceChildren(...[...Object.values(CATEGORIES),t("Autre")].map(x=>new Option(x)));
-  const q=new URLSearchParams(location.search).get("produit"),p=q&&ART.find(e=>e.id==q||e.nomFr==q);if(p)choisir(p.nom,p.cat);
+  const q=new URLSearchParams(location.search).get("produit"),p=q&&ART.find(e=>e.id==q||e.nomFr==q);if(p){const x=new URLSearchParams(location.search).get("taille");choisir(p.nom+(x&&p.tailles?.some(z=>z.t==x)?", "+tailleTxt(x):""),p.cat)}
   // envoi par WhatsApp, par e-mail, ou les deux, selon les coordonnées réglées dans admin/
   const mail=(K.email||"").trim(),B=$("#devis form .btn"),BM=$("#parmail");
   if(mail){if(wa){B.textContent=t("Envoyer par WhatsApp");BM.hidden=false}else{B.textContent=t("Envoyer par e-mail");B.value="mail"}}
