@@ -27,3 +27,4 @@ details{border-top:1px solid var(--l);padding:14px 0}summary{cursor:pointer;font
 .arabe{border:1px solid var(--l);border-radius:12px;padding:12px 16px}.arabe .champs{margin-top:12px}
 h3{font-size:20px;margin-top:34px}.etat{background:var(--c);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-weight:600}
 @media(max-width:480px){header strong{display:none}}
+.photos{display:grid;gap:14px}.vues{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.vues>div{display:grid;gap:6px;align-content:start}.vues img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--c)}.vues .btn{min-height:44px;padding:6px 10px;font-size:15px;width:100%}

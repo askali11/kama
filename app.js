@@ -31,6 +31,8 @@ if(/^[a-z0-9-]+$/.test(D.stats||"")){window.goatcounter={path:location.pathname}
 const accueil=!!$("#devis"), wa=/^\d{10,15}$/.test(WHATSAPP);
 const lienWA=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 
+// la première photo est la principale ; « photos » contient les autres vues du même article
+const vues=p=>[p.photo,...(p.photos||[])];
 /* cartes produits */
 function carte(p){
   const c=document.createElement("article");c.className="carte rv";
@@ -43,6 +45,7 @@ function carte(p){
   else{x.replaceChildren(t("À partir de")+" ",...(enPromo(p)?[barre(p)]:[]),el("b",{textContent:dh(p.prix)+(p.unite?" "+p.unite:"")}))}
   const e=(t,k)=>{const s=document.createElement("span");s.className="eti "+k;s.textContent=t;$(".photo",c).append(s)};
   if(p.prov)e(t("Photo provisoire"),"");else if(p.nouveau)e(t("Nouveau"),"neuf");if(p.epuise){e(t("Épuisé"),"epuise");c.classList.add("fini")}else if(p.promo)e(enPromo(p)?t(p.flash?"Vente flash":"Promo")+" "+moins(baisse(p)):t("Promo"),"promo");
+  if(p.photos?.length)e(vues(p).length+" "+t("photos"),"nbp");
   const a=$("a",c);a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
   if(p.epuise)a.textContent=t("Demander la disponibilité");
   a.onclick=()=>{compter("devis",p);if(accueil)choisir(p.nom,p.cat)};
@@ -56,15 +59,19 @@ function reveler(r=document){$$(".rv:not(.vu)",r).forEach(e=>io?io.observe(e):e.
 
 /* photo agrandie : flèches, glissement, pincement, double appui */
 const z=document.createElement("dialog");z.id="zoom";z.setAttribute("aria-label",t("Photo agrandie"));
-z.innerHTML=`<div class="vue"><img alt=""></div><button class="x" type="button" aria-label="${t("Fermer")}">✕</button><button class="g" type="button" aria-label="${t("Photo précédente")}">‹</button><button class="d" type="button" aria-label="${t("Photo suivante")}">›</button><p><span></span><small></small><b></b><i class="act"><button class="pt" type="button">Partager</button><a class="pt" href="#devis"></a></i></p>`;
+z.innerHTML=`<div class="vue"><img alt=""></div><div class="vues" role="group" aria-label="${t("Photos de cet article")}"></div><button class="x" type="button" aria-label="${t("Fermer")}">✕</button><button class="g" type="button" aria-label="${t("Photo précédente")}">‹</button><button class="d" type="button" aria-label="${t("Photo suivante")}">›</button><p><span></span><small></small><b></b><i class="act"><button class="pt" type="button">Partager</button><a class="pt" href="#devis"></a></i></p>`;
 document.body.append(z);
-const vue=$(".vue",z),im=$("img",z);let L=[],n=0,k=1,x=0,y=0;const doigts=new Map();let dep=null,dernier=0,bouge=false;
+const vue=$(".vue",z),im=$("img",z);let L=[],n=0,compte=null,k=1,x=0,y=0;const doigts=new Map();let dep=null,dernier=0,bouge=false;
 const poser=()=>{const w=vue.clientWidth*(k-1)/2,h=vue.clientHeight*(k-1)/2;x=k>1?Math.max(-w,Math.min(w,x)):x;y=k>1?Math.max(-h,Math.min(h,y)):0;im.style.transform=`translate(${x}px,${y}px) scale(${k})`;im.style.cursor=k>1?"grab":"zoom-in"};
-function montrer(i){n=(i+L.length)%L.length;k=1;x=y=0;poser();const p=L[n];im.src=grande(p.photo);im.alt=p.nom;$("span",z).textContent=p.nom+(p.prov?` (${t("photo provisoire")})`:"");$("small",z).textContent=p.desc||"";$("b",z).replaceChildren(prixTexte(p),...(enPromo(p)?[" ",barre(p)]:[]),p.epuise?` (${t("épuisé")})`:"");
+function montrer(i){n=(i+L.length)%L.length;k=1;x=y=0;poser();const{p,f,j}=L[n],T=vues(p);im.src=grande(f);im.alt=p.nom+(T.length>1?` (${j+1}/${T.length})`:"");
+  const V=$(".vues",z);V.hidden=T.length<2;
+  if(compte!=p)V.replaceChildren(...(T.length>1?T:[]).map((f,i)=>{const b=el("button",{type:"button"},el("img",{src:mini(f),alt:""}));b.setAttribute("aria-label",`${t("Image")} ${i+1}`);b.onclick=()=>montrer(L.findIndex(v=>v.p==p&&v.j==i));return b}));
+  [...V.children].forEach((b,i)=>b.setAttribute("aria-current",i==j));V.children[j]?.scrollIntoView({block:"nearest",inline:"nearest"});if(T[j+1])new Image().src=grande(T[j+1]);
+  $("span",z).textContent=p.nom+(p.prov?` (${t("photo provisoire")})`:"");$("small",z).textContent=p.desc||"";$("b",z).replaceChildren(prixTexte(p),...(enPromo(p)?[" ",barre(p)]:[]),p.epuise?` (${t("épuisé")})`:"");
   const a=$("a.pt",z),s=$("button.pt",z);a.textContent=t(p.epuise?"Demander la disponibilité":"Demander un devis");a.href=(accueil?"":"index.html?produit="+p.id)+"#devis";
   a.onclick=e=>{compter("devis",p);if(accueil){e.preventDefault();choisir(p.nom,p.cat);z.close();setTimeout(()=>$("#devis").scrollIntoView(),80)}};
-  s.textContent=t("Partager");s.onclick=async()=>{const url=new URL("tarifs.html?article="+p.id,location.href).href;try{if(navigator.share)await navigator.share({title:p.nom,text:p.nom+", "+prixTexte(p),url});else{await navigator.clipboard.writeText(url);s.textContent=t("Lien copié")}}catch{}};compter("vu",p)}
-function ouvrir(l,i){L=l;montrer(i);z.showModal();document.documentElement.style.overflow="hidden";try{history.pushState({zoom:1},"")}catch{}}
+  s.textContent=t("Partager");s.onclick=async()=>{const url=new URL("tarifs.html?article="+p.id,location.href).href;try{if(navigator.share)await navigator.share({title:p.nom,text:p.nom+", "+prixTexte(p),url});else{await navigator.clipboard.writeText(url);s.textContent=t("Lien copié")}}catch{}};if(compte!=p){compte=p;compter("vu",p)}}
+function ouvrir(l,i){L=l.flatMap(p=>vues(p).map((f,j)=>({p,f,j})));compte=null;z.showModal();montrer(L.findIndex(v=>v.p==l[i]));document.documentElement.style.overflow="hidden";try{history.pushState({zoom:1},"")}catch{}}
 z.addEventListener("close",()=>{document.documentElement.style.overflow="";doigts.clear();if(history.state?.zoom)history.back()});
 addEventListener("popstate",()=>{if(z.open)z.close()}); // le bouton Retour du téléphone ferme la photo
 $(".x",z).onclick=()=>z.close();$(".g",z).onclick=()=>montrer(n-1);$(".d",z).onclick=()=>montrer(n+1);
