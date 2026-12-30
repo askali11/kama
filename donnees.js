@@ -219,12 +219,14 @@ const DONNEES = {
    "nom": "Matelas R Médical Ferme",
    "marque": "Richbond",
    "desc": "",
-   "prix": 3530,
+   "prix": 1059,
    "unite": "",
    "photo": "provisoire/matelas-surface",
-   "promo": false,
+   "promo": true,
    "prov": true,
    "vedette": false,
+   "ancien": 3530,
+   "flash": true,
    "nom_ar": "مرتبة R Médical صلبة"
   },
   {
