@@ -127,6 +127,25 @@ const DONNEES = {
  ],
  "articles": [
   {
+   "id": "nmya45n4nxxq",
+   "cat": "matelas",
+   "nom": "Matelas Medical",
+   "marque": "",
+   "desc": "",
+   "prix": null,
+   "unite": "",
+   "photo": "ajouts/photo-mya461tmsng",
+   "photos": [
+    "ajouts/photo-mya464m27kd",
+    "ajouts/photo-mya46bwwfq8",
+    "ajouts/photo-mya46jm1cxu"
+   ],
+   "promo": false,
+   "prov": false,
+   "vedette": false,
+   "nouveau": true
+  },
+  {
    "id": "a1",
    "cat": "matelas",
    "nom": "Matelas R Sensorio",
